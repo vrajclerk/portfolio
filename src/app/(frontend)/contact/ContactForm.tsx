@@ -92,7 +92,7 @@ export function ContactForm({ recipientEmail }: ContactFormProps) {
       />
 
       {/* Crisp Inner Glass Surface Mask */}
-      <div className="rounded-[28px] sm:rounded-[32px] bg-card/95 dark:bg-[#12161D]/95 backdrop-blur-2xl p-6 sm:p-8 lg:p-10 h-full">
+      <div className="rounded-[28px] sm:rounded-[32px] bg-card/95 dark:bg-[#12161D]/95 backdrop-blur-2xl p-5 sm:p-8 lg:p-10 h-full">
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -124,7 +124,7 @@ export function ContactForm({ recipientEmail }: ContactFormProps) {
                   key={type.id}
                   type="button"
                   onClick={() => setSelectedType(type.id)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-mono transition-all duration-200 cursor-pointer ${
+                  className={`rounded-full px-3.5 py-2 sm:py-1.5 text-xs font-mono transition-all duration-200 cursor-pointer ${
                     isSelected
                       ? "bg-accent text-accent-foreground font-bold shadow-xs scale-102"
                       : "border border-border/80 bg-muted/50 text-muted-foreground hover:border-accent hover:text-foreground"
@@ -192,7 +192,7 @@ export function ContactForm({ recipientEmail }: ContactFormProps) {
                   value={formData.name}
                   onChange={handleChange}
                   placeholder="e.g. Sarah Connor"
-                  className="w-full rounded-xl border border-border/80 bg-background/80 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-hidden transition-all"
+                  className="w-full rounded-xl border border-border/80 bg-background/80 px-3.5 py-2.5 text-base sm:text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-hidden transition-all"
                 />
               </div>
 
@@ -209,7 +209,7 @@ export function ContactForm({ recipientEmail }: ContactFormProps) {
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="sarah@company.com"
-                  className="w-full rounded-xl border border-border/80 bg-background/80 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-hidden transition-all"
+                  className="w-full rounded-xl border border-border/80 bg-background/80 px-3.5 py-2.5 text-base sm:text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-hidden transition-all"
                 />
               </div>
             </div>
@@ -227,7 +227,7 @@ export function ContactForm({ recipientEmail }: ContactFormProps) {
                   value={formData.company}
                   onChange={handleChange}
                   placeholder="e.g. Tech Corp / Startup"
-                  className="w-full rounded-xl border border-border/80 bg-background/80 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-hidden transition-all"
+                  className="w-full rounded-xl border border-border/80 bg-background/80 px-3.5 py-2.5 text-base sm:text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-hidden transition-all"
                 />
               </div>
 
@@ -243,7 +243,7 @@ export function ContactForm({ recipientEmail }: ContactFormProps) {
                   value={formData.subject}
                   onChange={handleChange}
                   placeholder="e.g. Full-Stack Engineer Opening"
-                  className="w-full rounded-xl border border-border/80 bg-background/80 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-hidden transition-all"
+                  className="w-full rounded-xl border border-border/80 bg-background/80 px-3.5 py-2.5 text-base sm:text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-hidden transition-all"
                 />
               </div>
             </div>
@@ -261,7 +261,7 @@ export function ContactForm({ recipientEmail }: ContactFormProps) {
                 value={formData.message}
                 onChange={handleChange}
                 placeholder="Tell me about the engineering team, tech stack, or problem you are solving..."
-                className="w-full rounded-xl border border-border/80 bg-background/80 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-hidden transition-all resize-y"
+                className="w-full rounded-xl border border-border/80 bg-background/80 px-3.5 py-2.5 text-base sm:text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-hidden transition-all resize-y"
               />
             </div>
 

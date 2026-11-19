@@ -204,7 +204,7 @@ export default async function BlogPostDetailPage({ params }: PageProps) {
                 <span>{formatReadingTime(readingTime)}</span>
               </div>
 
-              <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground leading-[1.1] break-words">
                 {post.title}
               </h1>
 

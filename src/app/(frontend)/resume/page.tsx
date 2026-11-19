@@ -77,7 +77,7 @@ export default async function ResumePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
       {/* Top action bar (hidden during print) */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-8 pb-6 border-b border-border print:hidden">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8 pb-5 sm:pb-6 border-b border-border print:hidden">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-accent">
             Curriculum Vitae
@@ -87,7 +87,7 @@ export default async function ResumePage() {
           </h1>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
           <a
             href={resumeUrl}
             download="VRAJ_Python_Developer.pdf"
@@ -126,7 +126,7 @@ export default async function ResumePage() {
       </div>
 
       {/* Printable Resume Document */}
-      <div className="rounded-2xl border border-border bg-card p-5 sm:p-8 md:p-12 shadow-xs print:border-none print:shadow-none print:p-0">
+      <div className="rounded-2xl border border-border bg-card p-4 sm:p-8 md:p-12 shadow-xs print:border-none print:shadow-none print:p-0">
         {/* Document Header */}
         <header className="border-b border-border pb-6 mb-8">
           <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">

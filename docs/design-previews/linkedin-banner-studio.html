@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkedIn Banner Studio — Minimal &amp; Bold</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.1); }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 3px; }
+    .active-preset {
+      border-color: #FF6B00 !important;
+      background: rgba(255, 107, 0, 0.15) !important;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background,#0A0D14)] text-[var(--foreground,#F8FAFC)] min-h-screen p-4 md:p-6 font-sans antialiased selection:bg-[#FF6B00] selection:text-black">
+
+  <div class="max-w-5xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border,rgba(255,255,255,0.1))]">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span class="text-xs font-mono tracking-widest text-emerald-400 uppercase font-bold">Decluttered &amp; High-Contrast</span>
+        </div>
+        <h1 class="text-2xl font-black tracking-tight text-white mt-1">LinkedIn Banner Studio 2.0</h1>
+        <p class="text-xs text-[var(--muted-foreground,#94A3B8)] mt-0.5">
+          Eliminates small unreadable text &amp; redundancy. Calibrated for instant legibility on real LinkedIn screens.
+        </p>
+      </div>
+
+      <!-- Quick Export Buttons -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btnDownloadRetina" class="px-4 py-2.5 rounded-lg bg-[#FF6B00] hover:bg-[#FF5100] text-black font-extrabold text-xs flex items-center gap-2 shadow-lg shadow-[#FF6B00]/25 transition-all active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Download 2x Retina PNG (3168×792)
+        </button>
+        <button id="btnDownloadStandard" class="px-3.5 py-2.5 rounded-lg bg-[var(--card,rgba(255,255,255,0.08))] hover:bg-[var(--card,rgba(255,255,255,0.15))] text-white font-semibold text-xs border border-[var(--border,rgba(255,255,255,0.15))] flex items-center gap-1.5 transition-all">
+          Standard PNG (1584×396)
+        </button>
+      </div>
+    </header>
+
+    <!-- REAL-WORLD LINKEDIN PROFILE MOCKUP PREVIEW -->
+    <div class="space-y-3">
+      <div class="flex items-center justify-between text-xs text-gray-400 px-1">
+        <span class="font-mono text-white font-semibold flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          REAL-WORLD LINKEDIN CARD SIMULATION
+        </span>
+        <span class="text-[12px] text-gray-400 font-mono">Simulates actual LinkedIn desktop scaling</span>
+      </div>
+
+      <!-- LinkedIn Card Container (Simulating LinkedIn's actual white card) -->
+      <div class="rounded-2xl border border-[var(--border,rgba(255,255,255,0.15))] bg-[#161B26] overflow-hidden shadow-2xl">
+        
+        <!-- The Banner Portion -->
+        <div class="relative w-full aspect-[4/1] bg-black overflow-hidden">
+          <canvas id="bannerCanvas" width="1584" height="396" class="w-full h-full block"></canvas>
+          
+          <!-- Edit pencil icon on top right (just like LinkedIn) -->
+          <div class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/90 shadow flex items-center justify-center text-gray-800 text-xs font-bold pointer-events-none">
+            ✎
+          </div>
+        </div>
+
+        <!-- The Profile Intro Card directly below banner (just like in your screenshot) -->
+        <div class="relative px-6 pb-6 pt-3 bg-[#111622] border-t border-white/5 flex flex-col md:flex-row md:items-start justify-between gap-4">
+          
+          <!-- Avatar Overlapping the Banner Bottom (Exact LinkedIn positioning) -->
+          <div class="flex items-start gap-4">
+            <div class="-mt-16 md:-mt-20 relative w-28 h-28 md:w-36 md:h-36 rounded-full border-4 border-[#111622] overflow-hidden bg-gray-800 shrink-0 shadow-xl">
+              <img src="file:///C:/Users/vrajc/.gemini/antigravity/brain/f46e8c4a-24a7-417f-8544-c881a89af29f/vraj-avatar.webp" alt="Vraj Clerk" class="w-full h-full object-cover">
+            </div>
+
+            <!-- Profile Info Text that LinkedIn renders naturally -->
+            <div class="pt-1 space-y-0.5">
+              <div class="flex items-center gap-2">
+                <h2 class="text-lg md:text-xl font-bold text-white tracking-tight">Vraj Clerk</h2>
+                <span class="text-xs text-gray-400">He/Him</span>
+              </div>
+              <p class="text-xs text-gray-300">Software Developer at Techlusion • Python &amp; Backend Systems</p>
+              <p class="text-[12px] text-gray-400">Ahmedabad, Gujarat, India • <span class="text-[#38BDF8] font-medium">Contact info</span></p>
+            </div>
+          </div>
+
+          <!-- Company pill on right -->
+          <div class="flex items-center gap-2 pt-2 md:pt-1 self-start">
+            <div class="w-6 h-6 rounded bg-purple-600/30 border border-purple-500/40 flex items-center justify-center text-[12px] text-purple-300 font-bold">
+              T
+            </div>
+            <span class="text-xs font-bold text-white">Techlusion</span>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PRESET SELECTOR (4 ULTRA-CLEAN OPTIONS) -->
+    <div class="space-y-2">
+      <label class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground,#94A3B8)]">Choose Clean Layout</label>
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+        
+        <!-- Preset 1 -->
+        <button type="button" onclick="selectPreset('minimal-systems')" id="tab-minimal-systems" class="active-preset p-3.5 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] text-left transition-all group">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-white group-hover:text-[#FF6B00] transition-colors">1. Bold Systems (Dark)</span>
+            <span class="w-2 h-2 rounded-full bg-[#FF6B00]"></span>
+          </div>
+          <p class="text-[12px] text-gray-400 leading-tight">
+            52px high-contrast headline, Hyper Orange stack, and Techlusion role.
+          </p>
+        </button>
+
+        <!-- Preset 2 -->
+        <button type="button" onclick="selectPreset('three-pillars')" id="tab-three-pillars" class="p-3.5 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] text-left transition-all group">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-white group-hover:text-[#38BDF8] transition-colors">2. The 3 Pillars</span>
+            <span class="w-2 h-2 rounded-full bg-[#38BDF8]"></span>
+          </div>
+          <p class="text-[12px] text-gray-400 leading-tight">
+            "High-Throughput APIs. Distributed Search. Cloud Scale."
+          </p>
+        </button>
+
+        <!-- Preset 3 -->
+        <button type="button" onclick="selectPreset('techlusion-clean')" id="tab-techlusion-clean" class="p-3.5 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] text-left transition-all group">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-white group-hover:text-[#C084FC] transition-colors">3. Techlusion Clean</span>
+            <span class="w-2 h-2 rounded-full bg-[#C084FC]"></span>
+          </div>
+          <p class="text-[12px] text-gray-400 leading-tight">
+            Techlusion aperture logo + AWS, Azure, GCP partner with generous whitespace.
+          </p>
+        </button>
+
+        <!-- Preset 4 -->
+        <button type="button" onclick="selectPreset('nordic-light')" id="tab-nordic-light" class="p-3.5 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] text-left transition-all group">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-white group-hover:text-emerald-400 transition-colors">4. Crisp Light Mode</span>
+            <span class="w-2 h-2 rounded-full bg-slate-300"></span>
+          </div>
+          <p class="text-[12px] text-gray-400 leading-tight">
+            High-contrast dark typography on clean frost background. Maximum daytime legibility.
+          </p>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- MINIMAL LIVE CONTROLS -->
+    <div class="p-5 rounded-2xl border border-white/10 bg-white/[0.03] space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
+          <svg class="w-4 h-4 text-[#FF6B00]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+          Quick Copy Editor (Live Re-render)
+        </h3>
+        <button type="button" onclick="resetDefaults()" class="text-xs text-gray-400 hover:text-white underline">
+          Reset to Clean Defaults
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        
+        <!-- Field 1: Headline -->
+        <div class="space-y-1 md:col-span-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-gray-200">Main Bold Headline (Large &amp; Legible)</label>
+            <span class="text-[11px] text-emerald-400">Shown in 48px – 54px bold font</span>
+          </div>
+          <input type="text" id="inputHeadline" value="Scalable Backend Systems &amp; APIs" class="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white text-xs font-bold focus:outline-none focus:border-[#FF6B00]">
+        </div>
+
+        <!-- Field 2: Tech Stack -->
+        <div class="space-y-1 md:col-span-2">
+          <label class="text-xs font-semibold text-gray-200">Core Technologies (Key Skills)</label>
+          <input type="text" id="inputStack" value="Python  •  FastAPI  •  PostgreSQL  •  AWS Cloud  •  OpenSearch" class="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white text-xs font-bold focus:outline-none focus:border-[#FF6B00]">
+        </div>
+
+        <!-- Field 3: Subtitle / Tagline -->
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-gray-200">Supporting Statement</label>
+          <input type="text" id="inputSubtitle" value="Building high-throughput microservices, distributed search &amp; cloud infrastructure." class="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white text-xs focus:outline-none focus:border-[#FF6B00]">
+        </div>
+
+        <!-- Field 4: Role / Credential Badge -->
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-gray-200">Top Credential Badge</label>
+          <input type="text" id="inputBadge" value="SOFTWARE DEVELOPER @ TECHLUSION" class="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white text-xs font-bold uppercase tracking-wider focus:outline-none focus:border-[#FF6B00]">
+        </div>
+
+      </div>
+
+      <!-- Accent Color Selection -->
+      <div class="pt-3 border-t border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-gray-300 font-medium">Accent Color:</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="setAccent('#FF6B00')" class="w-6 h-6 rounded-full bg-[#FF6B00] border-2 border-white/40 hover:scale-110 transition-transform" title="Hyper Orange"></button>
+            <button type="button" onclick="setAccent('#38BDF8')" class="w-6 h-6 rounded-full bg-[#38BDF8] border-2 border-transparent hover:scale-110 transition-transform" title="Sky Blue"></button>
+            <button type="button" onclick="setAccent('#10B981')" class="w-6 h-6 rounded-full bg-[#10B981] border-2 border-transparent hover:scale-110 transition-transform" title="Emerald"></button>
+            <button type="button" onclick="setAccent('#C084FC')" class="w-6 h-6 rounded-full bg-[#C084FC] border-2 border-transparent hover:scale-110 transition-transform" title="Purple"></button>
+          </div>
+        </div>
+
+        <div class="text-xs text-gray-400">
+          Aspect Ratio: <span class="text-white font-mono font-bold">4:1</span> (1584 × 396 px)
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- JAVASCRIPT: SVG ENGINE & EXPORT -->
+  <script>
+    let currentPreset = 'minimal-systems';
+    let currentAccent = '#FF6B00';
+    const canvas = document.getElementById('bannerCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const inputHeadline = document.getElementById('inputHeadline');
+    const inputStack = document.getElementById('inputStack');
+    const inputSubtitle = document.getElementById('inputSubtitle');
+    const inputBadge = document.getElementById('inputBadge');
+
+    function selectPreset(preset) {
+      currentPreset = preset;
+      document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.remove('active-preset'));
+      const activeTab = document.getElementById(`tab-${preset}`);
+      if (activeTab) activeTab.classList.add('active-preset');
+
+      if (preset === 'minimal-systems') currentAccent = '#FF6B00';
+      else if (preset === 'three-pillars') currentAccent = '#38BDF8';
+      else if (preset === 'techlusion-clean') currentAccent = '#C084FC';
+      else if (preset === 'nordic-light') currentAccent = '#0284C7';
+
+      render();
+    }
+
+    function setAccent(color) {
+      currentAccent = color;
+      render();
+    }
+
+    function resetDefaults() {
+      inputHeadline.value = "Scalable Backend Systems & APIs";
+      inputStack.value = "Python  •  FastAPI  •  PostgreSQL  •  AWS Cloud  •  OpenSearch";
+      inputSubtitle.value = "Building high-throughput microservices, distributed search & cloud infrastructure.";
+      inputBadge.value = "SOFTWARE DEVELOPER @ TECHLUSION";
+      selectPreset('minimal-systems');
+    }
+
+    [inputHeadline, inputStack, inputSubtitle, inputBadge].forEach(el => {
+      el.addEventListener('input', render);
+    });
+
+    function escapeXml(unsafe) {
+      return (unsafe || '').replace(/[<>&'"]/g, function (c) {
+        switch (c) {
+          case '<': return '&lt;';
+          case '>': return '&gt;';
+          case '&': return '&amp;';
+          case '\'': return '&apos;';
+          case '"': return '&quot;';
+        }
+      });
+    }
+
+    function buildSvgMarkup() {
+      const headline = escapeXml(inputHeadline.value);
+      const stack = escapeXml(inputStack.value);
+      const subtitle = escapeXml(inputSubtitle.value);
+      const badge = escapeXml(inputBadge.value);
+      const accent = currentAccent;
+
+      if (currentPreset === 'three-pillars') {
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1584 396" width="1584" height="396">
+          <defs>
+            <radialGradient id="p-glow" cx="80%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="${accent}" stop-opacity="0.25" />
+              <stop offset="100%" stop-color="${accent}" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="1584" height="396" fill="#080C14" />
+          <rect width="1584" height="396" fill="url(#p-glow)" />
+          <rect width="1584" height="3" fill="${accent}" />
+
+          <g transform="translate(430, 85)">
+            <text x="0" y="0" fill="${accent}" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="14" font-weight="800" letter-spacing="2">${badge}</text>
+            <text x="0" y="58" fill="#FFFFFF" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="44" font-weight="900" letter-spacing="-1">High-Throughput APIs.</text>
+            <text x="0" y="112" fill="#FFFFFF" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="44" font-weight="900" letter-spacing="-1">Distributed Search. <tspan fill="${accent}">Cloud Scale.</tspan></text>
+            <g transform="translate(0, 168)">
+              <text x="0" y="0" fill="#CBD5E1" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="22" font-weight="700">${stack}</text>
+              <text x="0" y="32" fill="#94A3B8" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="15" font-weight="600">${subtitle}</text>
+            </g>
+          </g>
+        </svg>`;
+      } else if (currentPreset === 'techlusion-clean') {
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1584 396" width="1584" height="396">
+          <defs>
+            <linearGradient id="tc-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#0B0F19" />
+              <stop offset="50%" stop-color="#111827" />
+              <stop offset="100%" stop-color="#19112E" />
+            </linearGradient>
+            <linearGradient id="iris" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#7C3AED" />
+              <stop offset="50%" stop-color="#C084FC" />
+              <stop offset="100%" stop-color="#EC4899" />
+            </linearGradient>
+          </defs>
+          <rect width="1584" height="396" fill="url(#tc-bg)" />
+          <rect width="1584" height="3" fill="url(#iris)" />
+
+          <g transform="translate(410, 110)">
+            <g transform="scale(0.58)">
+              <polygon points="50,5 90,27 90,45 60,35 50,20" fill="url(#iris)" opacity="0.9" />
+              <polygon points="90,27 90,73 75,70 65,45 60,35" fill="url(#iris)" opacity="0.95" />
+              <polygon points="90,73 50,95 40,80 50,55 65,45" fill="url(#iris)" opacity="0.85" />
+              <polygon points="50,95 10,73 10,55 40,65 40,80" fill="url(#iris)" opacity="0.9" />
+              <polygon points="10,73 10,27 25,30 35,55 40,65" fill="url(#iris)" opacity="0.95" />
+              <polygon points="10,27 50,5 60,20 50,45 35,55" fill="url(#iris)" opacity="0.85" />
+              <polygon points="50,32 65,42 65,58 50,68 35,58 35,42" fill="#0F172A" />
+            </g>
+            <g transform="translate(74, 4)">
+              <text x="0" y="26" fill="#FFFFFF" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="30" font-weight="900" letter-spacing="1">TECHLUSION</text>
+              <text x="0" y="48" fill="#C084FC" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="3">INSPIRE. CREATE. INNOVATE</text>
+            </g>
+            <g transform="translate(0, 95)">
+              <text x="0" y="16" fill="#94A3B8" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="600" letter-spacing="0.5">TRUSTED CLOUD PARTNERS</text>
+              <g transform="translate(0, 26)">
+                <text x="0" y="22" fill="#FFFFFF" font-family="'Plus Jakarta Sans', sans-serif" font-size="16" font-weight="800">
+                  <tspan fill="#FF9900">AWS</tspan>  •  <tspan fill="#38BDF8">Azure</tspan>  •  <tspan fill="#34A853">Google Cloud</tspan>
+                </text>
+              </g>
+            </g>
+          </g>
+
+          <g transform="translate(760, 60)">
+            <line x1="0" y1="0" x2="0" y2="280" stroke="rgba(255, 255, 255, 0.12)" stroke-width="1" />
+            <line x1="0" y1="50" x2="0" y2="230" stroke="url(#iris)" stroke-width="2" />
+          </g>
+
+          <g transform="translate(810, 105)">
+            <text x="0" y="0" fill="#E879F9" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="800" letter-spacing="1.5">${badge}</text>
+            <text x="0" y="48" fill="#FFFFFF" font-family="'Plus Jakarta Sans', sans-serif" font-size="40" font-weight="900" letter-spacing="-0.5">Transforming Industries With</text>
+            <text x="0" y="94" fill="#FFFFFF" font-family="'Plus Jakarta Sans', sans-serif" font-size="40" font-weight="900" letter-spacing="-0.5">Scalable Technology.</text>
+            <text x="0" y="146" fill="#E2E8F0" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" font-weight="700">${stack}</text>
+            <text x="0" y="176" fill="#C084FC" font-family="'Plus Jakarta Sans', sans-serif" font-size="15" font-weight="600">${subtitle}</text>
+          </g>
+        </svg>`;
+      } else if (currentPreset === 'nordic-light') {
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1584 396" width="1584" height="396">
+          <rect width="1584" height="396" fill="#F8FAFC" />
+          <line x1="0" y1="0" x2="1584" y2="0" stroke="${accent}" stroke-width="3" />
+
+          <g transform="translate(430, 95)">
+            <g transform="translate(0, 0)">
+              <rect width="${badge.length * 8 + 36}" height="30" rx="15" fill="#E0F2FE" stroke="#BAE6FD" stroke-width="1" />
+              <circle cx="16" cy="15" r="4" fill="${accent}" />
+              <text x="30" y="20" fill="#0369A1" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="800" letter-spacing="1">${badge}</text>
+            </g>
+            <text x="0" y="76" fill="#0F172A" font-family="'Plus Jakarta Sans', sans-serif" font-size="48" font-weight="900" letter-spacing="-1">${headline}</text>
+            <text x="0" y="122" fill="${accent}" font-family="'Plus Jakarta Sans', sans-serif" font-size="24" font-weight="700">${stack}</text>
+            <text x="0" y="162" fill="#475569" font-family="'Plus Jakarta Sans', sans-serif" font-size="18" font-weight="500">${subtitle}</text>
+            <g transform="translate(0, 210)">
+              <text x="0" y="16" fill="#64748B" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="700">
+                CLOUD PARTNERS: <tspan fill="#D97706">AWS</tspan>  •  <tspan fill="#0284C7">Azure</tspan>  •  <tspan fill="#16A34A">Google Cloud</tspan>
+              </text>
+            </g>
+          </g>
+        </svg>`;
+      } else {
+        // Preset 1: Minimal Systems (Default Dark)
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1584 396" width="1584" height="396">
+          <defs>
+            <radialGradient id="ms-glow" cx="85%" cy="35%" r="55%">
+              <stop offset="0%" stop-color="${accent}" stop-opacity="0.25" />
+              <stop offset="100%" stop-color="${accent}" stop-opacity="0" />
+            </radialGradient>
+            <pattern id="ms-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+              <path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(255, 255, 255, 0.04)" stroke-width="1" />
+              <circle cx="48" cy="48" r="1.2" fill="${accent}" fill-opacity="0.4" />
+            </pattern>
+          </defs>
+
+          <rect width="1584" height="396" fill="#0A0E17" />
+          <rect width="1584" height="396" fill="url(#ms-glow)" />
+          <rect width="1584" height="396" fill="url(#ms-grid)" />
+
+          <line x1="0" y1="0" x2="1584" y2="0" stroke="${accent}" stroke-width="3" />
+          <line x1="390" y1="0" x2="390" y2="396" stroke="rgba(255, 255, 255, 0.04)" stroke-width="1" stroke-dasharray="6,6" />
+
+          <!-- Left Safe-Zone Visual Frame -->
+          <g transform="translate(185, 200)" opacity="0.35">
+            <circle cx="0" cy="0" r="145" fill="none" stroke="${accent}" stroke-opacity="0.2" stroke-width="1.5" stroke-dasharray="8,8" />
+            <circle cx="0" cy="0" r="105" fill="none" stroke="rgba(56, 189, 248, 0.25)" stroke-width="1.5" />
+            <circle cx="0" cy="0" r="65" fill="none" stroke="rgba(255, 255, 255, 0.1)" stroke-width="1" />
+            <line x1="0" y1="0" x2="180" y2="-60" stroke="${accent}" stroke-width="1.5" />
+            <line x1="0" y1="0" x2="200" y2="40" stroke="#38BDF8" stroke-width="1.5" />
+            <circle cx="180" cy="-60" r="5" fill="${accent}" />
+            <circle cx="200" cy="40" r="5" fill="#38BDF8" />
+          </g>
+
+          <g transform="translate(430, 95)">
+            <g transform="translate(0, 0)">
+              <rect width="${badge.length * 8.5 + 36}" height="32" rx="16" fill="rgba(255, 107, 0, 0.12)" stroke="${accent}" stroke-width="1.5" />
+              <circle cx="18" cy="16" r="4.5" fill="${accent}" />
+              <text x="32" y="21" fill="#FFFFFF" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing="1">${badge}</text>
+            </g>
+
+            <text x="0" y="82" fill="#FFFFFF" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="52" font-weight="900" letter-spacing="-1">${headline}</text>
+            <text x="0" y="130" fill="${accent}" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="25" font-weight="700" letter-spacing="-0.2">${stack}</text>
+            <text x="0" y="174" fill="#E2E8F0" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="19" font-weight="500">${subtitle}</text>
+
+          </g>
+        </svg>`;
+      }
+    }
+
+    function render() {
+      const svgString = buildSvgMarkup();
+      const img = new Image();
+      const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+
+      img.onload = () => {
+        ctx.clearRect(0, 0, 1584, 396);
+        ctx.drawImage(img, 0, 0, 1584, 396);
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    }
+
+    function exportBanner(scale = 2, filename = 'vraj-clerk-clean-banner.png') {
+      const svgString = buildSvgMarkup();
+      const img = new Image();
+      const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+
+      img.onload = () => {
+        const off = document.createElement('canvas');
+        off.width = 1584 * scale;
+        off.height = 396 * scale;
+        const offCtx = off.getContext('2d');
+        offCtx.drawImage(img, 0, 0, off.width, off.height);
+        URL.revokeObjectURL(url);
+
+        off.toBlob((pngBlob) => {
+          if (!pngBlob) return;
+          const a = document.createElement('a');
+          a.download = filename;
+          a.href = URL.createObjectURL(pngBlob);
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(a.href);
+        }, 'image/png');
+      };
+      img.src = url;
+    }
+
+    document.getElementById('btnDownloadRetina').addEventListener('click', () => {
+      exportBanner(2, `vraj-clerk-banner-${currentPreset}-2x.png`);
+    });
+
+    document.getElementById('btnDownloadStandard').addEventListener('click', () => {
+      exportBanner(1, `vraj-clerk-banner-${currentPreset}-1x.png`);
+    });
+
+    window.addEventListener('load', render);
+    setTimeout(render, 100);
+  </script>
+</body>
+</html>

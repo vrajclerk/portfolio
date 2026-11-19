@@ -18,12 +18,16 @@ const FILTER_TABS = [
   { label: "Experiments", value: "experiment" },
 ];
 
+const INITIAL_PAGE_SIZE = 6;
+
 export function ProjectsFilterGrid({
   initialProjects,
   initialType = "all",
 }: ProjectsFilterGridProps) {
   const [selectedType, setSelectedType] = useState<string>(initialType);
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [visibleCount, setVisibleCount] = useState<number>(INITIAL_PAGE_SIZE);
+  const [viewMode, setViewMode] = useState<"cards" | "compact">("cards");
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Global shortcut '/' to focus search input
@@ -40,6 +44,11 @@ export function ProjectsFilterGrid({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
+
+  // Reset pagination on filter or search change
+  useEffect(() => {
+    setVisibleCount(INITIAL_PAGE_SIZE);
+  }, [selectedType, searchQuery]);
 
   // Update URL without triggering server navigation
   useEffect(() => {
@@ -85,10 +94,16 @@ export function ProjectsFilterGrid({
     });
   }, [initialProjects, selectedType, searchQuery]);
 
+  const paginatedProjects = useMemo(() => {
+    return filteredProjects.slice(0, visibleCount);
+  }, [filteredProjects, visibleCount]);
+
+  const hasMore = visibleCount < filteredProjects.length;
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Search & Filter Bar Controls */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-border">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-5 border-b border-border">
         {/* Horizontal Scrollable Tabs with Hidden Scrollbars (Mobile-Ergonomic) */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none [mask-image:linear-gradient(to_right,black_90%,transparent_100%)] md:[mask-image:none]">
           {FILTER_TABS.map((tab) => {
@@ -98,7 +113,7 @@ export function ProjectsFilterGrid({
                 key={tab.value}
                 type="button"
                 onClick={() => setSelectedType(tab.value)}
-                className={`whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-mono font-medium transition-all duration-200 cursor-pointer ${
+                className={`whitespace-nowrap rounded-xl px-3.5 py-2 sm:py-1.5 text-xs font-mono font-medium transition-all duration-200 cursor-pointer ${
                   isActive
                     ? "bg-foreground text-background font-bold shadow-xs scale-102"
                     : "border border-border/70 bg-card/60 text-muted-foreground hover:border-accent hover:text-foreground hover:bg-card"
@@ -110,10 +125,10 @@ export function ProjectsFilterGrid({
           })}
         </div>
 
-        {/* Live Search Input Box */}
-        <div className="relative min-w-[240px] sm:min-w-[300px]">
+        {/* Live Search Input Box: 16px font on mobile prevents iOS Safari auto-zoom */}
+        <div className="relative w-full md:w-auto min-w-[240px] sm:min-w-[300px]">
           <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
             </svg>
           </div>
@@ -123,7 +138,7 @@ export function ProjectsFilterGrid({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search projects or technologies..."
-            className="w-full rounded-xl border border-border/80 bg-card/90 dark:bg-[#12161D]/90 py-1.5 pl-9 pr-14 text-xs text-foreground placeholder:text-muted-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent transition-all backdrop-blur-md"
+            className="w-full rounded-xl border border-border/80 bg-card/90 dark:bg-[#12161D]/90 py-2 sm:py-1.5 pl-9 pr-14 text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent transition-all backdrop-blur-md"
           />
           <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5">
             <kbd className="hidden sm:inline-block rounded border border-border/80 bg-muted px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground">
@@ -134,7 +149,7 @@ export function ProjectsFilterGrid({
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute inset-y-0 right-7 flex items-center text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+              className="absolute inset-y-0 right-7 flex items-center text-xs text-muted-foreground hover:text-foreground cursor-pointer px-1"
               aria-label="Clear search"
             >
               ×
@@ -143,31 +158,71 @@ export function ProjectsFilterGrid({
         </div>
       </div>
 
-      {/* Filter Status Badge & Result Count */}
-      <div className="flex items-center justify-between text-xs font-mono text-muted-foreground">
-        <div>
-          Showing <span className="font-bold text-foreground">{filteredProjects.length}</span> of{" "}
-          <span>{initialProjects.length}</span> case studies
+      {/* Filter Status Badge, Result Count & View Density Switcher */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono text-muted-foreground">
+        <div className="flex items-center gap-2">
+          <span>
+            Showing <strong className="text-foreground">{paginatedProjects.length}</strong> of{" "}
+            <strong>{filteredProjects.length}</strong> case studies
+          </span>
+          {(selectedType !== "all" || searchQuery) && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedType("all");
+                setSearchQuery("");
+              }}
+              className="text-accent hover:underline cursor-pointer ml-1"
+            >
+              Reset
+            </button>
+          )}
         </div>
-        {(selectedType !== "all" || searchQuery) && (
+
+        {/* View Density Mode: Card Grid vs Compact List */}
+        <div className="flex items-center gap-1.5 self-end sm:self-auto">
+          <span className="text-[11px] text-muted-foreground hidden xs:inline">Layout:</span>
           <button
             type="button"
-            onClick={() => {
-              setSelectedType("all");
-              setSearchQuery("");
-            }}
-            className="text-accent hover:underline cursor-pointer"
+            onClick={() => setViewMode("cards")}
+            className={`rounded-lg px-2.5 py-1 text-[11px] font-mono transition-all cursor-pointer ${
+              viewMode === "cards"
+                ? "bg-muted text-foreground font-bold border border-border"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
           >
-            Reset filters
+            Grid
           </button>
-        )}
+          <button
+            type="button"
+            onClick={() => setViewMode("compact")}
+            className={`rounded-lg px-2.5 py-1 text-[11px] font-mono transition-all cursor-pointer ${
+              viewMode === "compact"
+                ? "bg-muted text-foreground font-bold border border-border"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            Compact
+          </button>
+        </div>
       </div>
 
-      {/* Project Grid / Empty State */}
-      {filteredProjects.length > 0 ? (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 items-stretch">
-          {filteredProjects.map((project, idx) => (
-            <ProjectCard key={project.id} project={project} index={idx} />
+      {/* Project Grid / Compact List / Empty State */}
+      {paginatedProjects.length > 0 ? (
+        <div
+          className={
+            viewMode === "cards"
+              ? "grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 items-stretch"
+              : "flex flex-col gap-3"
+          }
+        >
+          {paginatedProjects.map((project, idx) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              index={idx}
+              compact={viewMode === "compact"}
+            />
           ))}
         </div>
       ) : (
@@ -181,7 +236,20 @@ export function ProjectsFilterGrid({
           }}
         />
       )}
+
+      {/* Pagination / Load More Button */}
+      {hasMore && (
+        <div className="pt-6 text-center">
+          <button
+            type="button"
+            onClick={() => setVisibleCount((prev) => prev + INITIAL_PAGE_SIZE)}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl border border-border/80 bg-card py-3 px-8 font-mono text-xs font-bold text-foreground shadow-xs transition-all hover:border-accent hover:text-accent hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+          >
+            <span>Load More Projects ({filteredProjects.length - visibleCount} remaining)</span>
+            <span>↓</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }
-

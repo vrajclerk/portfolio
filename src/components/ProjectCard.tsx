@@ -5,6 +5,7 @@ import type { Project, Tag } from "@/payload-types";
 interface ProjectCardProps {
   project: Project;
   index?: number;
+  compact?: boolean;
 }
 
 const TYPE_CONFIG = {
@@ -38,7 +39,7 @@ const TYPE_CONFIG = {
   },
 };
 
-export function ProjectCard({ project, index }: ProjectCardProps) {
+export function ProjectCard({ project, index, compact = false }: ProjectCardProps) {
   const typeKey = (project.projectType in TYPE_CONFIG
     ? project.projectType
     : "personal") as keyof typeof TYPE_CONFIG;
@@ -52,8 +53,61 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
 
   const displayIndex = index !== undefined ? String(index + 1).padStart(2, "0") : null;
 
+  // Compact Mode: High-density row designed for efficient mobile browsing
+  if (compact) {
+    return (
+      <article className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#131720]/90 p-4 sm:p-5 shadow-xs backdrop-blur-md transition-all duration-200 hover:border-accent hover:shadow-md">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-mono font-bold tracking-tight ${typeInfo.badgeBg}`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${typeInfo.dotColor}`} />
+              <span>{typeInfo.label}</span>
+            </span>
+            {project.role && (
+              <span className="text-[11px] font-mono text-muted-foreground truncate">
+                {project.role}
+              </span>
+            )}
+          </div>
+          <h3 className="text-base font-bold text-foreground tracking-tight transition-colors group-hover:text-accent">
+            <Link href={`/projects/${project.slug}`} className="focus:outline-hidden">
+              {project.title}
+            </Link>
+          </h3>
+          <p className="mt-1 text-xs text-muted-foreground line-clamp-1">
+            {project.summary}
+          </p>
+        </div>
+
+        <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/50">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {tags.slice(0, 3).map((tag, tIdx) => (
+              <span
+                key={tag.id || tag.name || tIdx}
+                className="rounded-md bg-muted px-2 py-0.5 text-[10px] font-mono text-muted-foreground"
+              >
+                {tag.name}
+              </span>
+            ))}
+          </div>
+
+          <Link
+            href={`/projects/${project.slug}`}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-accent/10 text-accent group-hover:bg-accent group-hover:text-accent-foreground transition-all shrink-0"
+            aria-label={`View ${project.title}`}
+          >
+            →
+          </Link>
+        </div>
+      </article>
+    );
+  }
+
+  // Standard Card Mode
   return (
-    <article className="group relative flex flex-col justify-between h-full w-full rounded-3xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#131720]/90 p-6 sm:p-7 shadow-xs backdrop-blur-xl transition-all duration-300 ease-out hover:-translate-y-2 hover:shadow-2xl hover:shadow-accent/10 hover:border-accent/60 dark:hover:border-accent/40 overflow-hidden">
+    <article className="group relative flex flex-col justify-between h-full w-full rounded-3xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#131720]/90 p-5 sm:p-7 shadow-xs backdrop-blur-xl transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-accent/10 hover:border-accent/60 dark:hover:border-accent/40 overflow-hidden">
       {/* Background Radial Glow */}
       <div
         aria-hidden="true"
@@ -75,8 +129,8 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
       {/* Top Content Body */}
       <div className="relative z-10 flex flex-col flex-1">
         {/* Header Telemetry Bar */}
-        <div className="flex items-center justify-between gap-3 mb-4">
-          <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center justify-between gap-3 mb-3.5">
+          <div className="flex items-center gap-2 flex-wrap min-w-0">
             {/* Status Beacon & Project Type Pill */}
             <span
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-mono font-bold tracking-tight shadow-xs ${typeInfo.badgeBg}`}
@@ -90,7 +144,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
 
             {/* Role Chip */}
             {project.role && (
-              <span className="text-[11px] font-mono text-muted-foreground truncate max-w-[170px] sm:max-w-[200px]">
+              <span className="text-[11px] font-mono text-muted-foreground truncate max-w-[140px] sm:max-w-[180px]">
                 {project.role}
               </span>
             )}
@@ -98,14 +152,14 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
 
           {/* Editorial Index or Blueprint Marker */}
           {displayIndex && (
-            <span className="font-mono text-xs font-bold text-muted-foreground/50 transition-colors group-hover:text-accent">
+            <span className="font-mono text-xs font-bold text-muted-foreground/50 transition-colors group-hover:text-accent shrink-0">
               {displayIndex}
             </span>
           )}
         </div>
 
         {/* Title with Interactive Micro-Arrow */}
-        <h3 className="text-xl sm:text-[22px] font-extrabold tracking-tight text-foreground leading-snug transition-colors duration-200 group-hover:text-accent">
+        <h3 className="text-lg sm:text-xl lg:text-[22px] font-extrabold tracking-tight text-foreground leading-snug transition-colors duration-200 group-hover:text-accent">
           <Link
             href={`/projects/${project.slug}`}
             className="focus:outline-hidden flex items-start justify-between gap-2"
@@ -121,25 +175,25 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
         </h3>
 
         {/* Summary Description */}
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground line-clamp-3">
+        <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-muted-foreground line-clamp-3">
           {project.summary}
         </p>
 
         {/* Interactive Technology Chips */}
         {tags.length > 0 && (
-          <div className="mt-auto pt-5 flex flex-wrap gap-1.5">
-            {tags.slice(0, 5).map((tag, tIdx) => (
+          <div className="mt-auto pt-4 flex flex-wrap gap-1.5">
+            {tags.slice(0, 4).map((tag, tIdx) => (
               <span
                 key={tag.id || tag.name || tIdx}
-                className="inline-flex items-center gap-1 rounded-lg bg-muted/70 dark:bg-muted/40 px-2.5 py-1 text-[11px] font-mono font-medium text-foreground/90 border border-border/60 dark:border-white/5 transition-all duration-200 hover:border-accent hover:text-accent hover:bg-card hover:-translate-y-0.5"
+                className="inline-flex items-center gap-1 rounded-lg bg-muted/70 dark:bg-muted/40 px-2 py-0.5 text-[11px] font-mono font-medium text-foreground/90 border border-border/60 dark:border-white/5 transition-all duration-200 hover:border-accent hover:text-accent hover:bg-card"
               >
                 <span className="h-1 w-1 rounded-full bg-accent/60" />
                 <span>{tag.name}</span>
               </span>
             ))}
-            {tags.length > 5 && (
-              <span className="inline-flex items-center rounded-lg bg-muted/40 px-2 py-1 text-[11px] font-mono text-muted-foreground">
-                +{tags.length - 5}
+            {tags.length > 4 && (
+              <span className="inline-flex items-center rounded-lg bg-muted/40 px-2 py-0.5 text-[11px] font-mono text-muted-foreground">
+                +{tags.length - 4}
               </span>
             )}
           </div>
@@ -147,11 +201,11 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
       </div>
 
       {/* Bottom Action Footer Shelf */}
-      <div className="relative z-10 mt-6 pt-4 border-t border-border/60 dark:border-white/10 flex items-center justify-between">
+      <div className="relative z-10 mt-5 pt-3.5 border-t border-border/60 dark:border-white/10 flex items-center justify-between">
         {/* Primary Case Study Link Button */}
         <Link
           href={`/projects/${project.slug}`}
-          className="group/btn inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-accent transition-all duration-200 hover:text-accent/80"
+          className="group/btn inline-flex items-center gap-1.5 py-1 text-xs font-bold uppercase tracking-wider text-accent transition-all duration-200 hover:text-accent/80"
         >
           <span>Explore Case Study</span>
           <span
@@ -163,7 +217,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
         </Link>
 
         {/* Secondary External Links (GitHub & Live Demo) */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           {project.repositoryUrl && (
             <a
               href={project.repositoryUrl}
@@ -189,10 +243,10 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
               target="_blank"
               rel="noopener noreferrer"
               className="flex h-8 w-8 items-center justify-center rounded-full border border-border/80 dark:border-white/10 bg-muted/40 text-muted-foreground transition-all duration-200 hover:scale-110 hover:border-accent hover:text-accent hover:bg-card"
-              aria-label={`Live demo for ${project.title}`}
-              title="Open Live Deployment"
+              aria-label={`Live preview of ${project.title}`}
+              title="Open Live Service / Demo"
             >
-              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
               </svg>
             </a>

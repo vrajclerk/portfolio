@@ -66,13 +66,13 @@ export function TableOfContents({ headings = [] }: TableOfContentsProps) {
         <button
           type="button"
           onClick={() => setIsOpenMobile((prev) => !prev)}
-          className="w-full flex items-center justify-between text-xs font-mono font-bold uppercase tracking-wider text-accent cursor-pointer"
+          className="w-full flex items-center justify-between py-1 text-xs font-mono font-bold uppercase tracking-wider text-accent cursor-pointer"
         >
           <span className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-accent" />
             <span>Table of Contents ({headings.length} sections)</span>
           </span>
-          <span className="text-muted-foreground">{isOpenMobile ? "−" : "+"}</span>
+          <span className="text-muted-foreground text-sm font-mono">{isOpenMobile ? "−" : "+"}</span>
         </button>
 
         {isOpenMobile && (
@@ -82,7 +82,7 @@ export function TableOfContents({ headings = [] }: TableOfContentsProps) {
                 key={item.id}
                 href={`#${item.id}`}
                 onClick={(e) => handleLinkClick(e, item.id)}
-                className={`block py-1 transition-colors ${
+                className={`block py-1.5 transition-colors ${
                   item.level === 3 ? "pl-4" : "pl-0"
                 } ${
                   activeId === item.id

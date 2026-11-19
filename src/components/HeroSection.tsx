@@ -175,22 +175,22 @@ export function HeroSection({
             </div>
 
             {/* Stylized Display Headline (LCP Candidate - Immediate Visible Paint) */}
-            <h1 className="mt-6 text-4xl sm:text-5xl lg:text-[62px] font-extrabold tracking-tight text-foreground leading-[1.06] text-balance">
+            <h1 className="mt-6 text-3xl sm:text-4xl md:text-5xl lg:text-[62px] font-extrabold tracking-tight text-foreground leading-[1.08] break-words text-balance">
               {renderStyledHeadline(headline)}
             </h1>
 
             {/* Impact Narrative with Smart Highlights */}
-            <p className="mt-6 text-base sm:text-lg leading-relaxed text-muted-foreground max-w-xl text-balance">
+            <p className="mt-5 sm:mt-6 text-sm sm:text-base md:text-lg leading-relaxed text-muted-foreground max-w-xl text-balance">
               {renderHighlightedNarrative(subheadline)}
             </p>
 
             {/* Action Buttons & Bespoke Copy Email Chip */}
-            <div className="mt-8 sm:mt-10 flex flex-wrap items-center gap-3 sm:gap-4">
+            <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center flex-wrap gap-3 sm:gap-4">
               
               {/* Primary CTA Button with Shimmer Sweep */}
               <Link
                 href="/projects"
-                className="group relative inline-flex items-center gap-2.5 rounded-full bg-accent px-7 py-3.5 text-sm font-bold text-accent-foreground shadow-md transition-all duration-300 hover:brightness-110 hover:shadow-xl hover:shadow-accent/30 hover:-translate-y-0.5 active:translate-y-0 overflow-hidden"
+                className="group relative inline-flex items-center justify-center gap-2.5 rounded-full bg-accent px-6 sm:px-7 py-3 sm:py-3.5 text-sm font-bold text-accent-foreground shadow-md transition-all duration-300 hover:brightness-110 hover:shadow-xl hover:shadow-accent/30 hover:-translate-y-0.5 active:translate-y-0 overflow-hidden text-center"
               >
                 <span
                   className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full"
@@ -212,7 +212,7 @@ export function HeroSection({
               {/* Secondary CTA: Resume */}
               <Link
                 href="/resume"
-                className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-3.5 text-sm font-semibold text-foreground transition-all duration-200 hover:border-accent hover:text-accent hover:bg-accent/5 hover:-translate-y-0.5 active:translate-y-0"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-card px-5 sm:px-6 py-3 sm:py-3.5 text-sm font-semibold text-foreground transition-all duration-200 hover:border-accent hover:text-accent hover:bg-accent/5 hover:-translate-y-0.5 active:translate-y-0 text-center"
               >
                 <span>View Resume</span>
                 <svg
@@ -228,7 +228,9 @@ export function HeroSection({
               </Link>
 
               {/* Isolated Micro Client Component for Copy Email */}
-              <HeroCopyButton email={displayEmail} />
+              <div className="flex justify-center sm:justify-start">
+                <HeroCopyButton email={displayEmail} />
+              </div>
             </div>
 
           </div>
@@ -298,19 +300,19 @@ export function HeroSection({
                * Dynamic Multi-Metric Dock Card
                * ------------------------------------------------------------- */}
               <div
-                className="mt-4 w-full rounded-2xl border border-border/90 bg-card/95 p-4 sm:p-5 shadow-xl backdrop-blur-md transition-all duration-300 hover:border-accent/40"
+                className="mt-4 w-full rounded-2xl border border-border/90 bg-card/95 p-3 sm:p-5 shadow-xl backdrop-blur-md transition-all duration-300 hover:border-accent/40"
               >
                 <div className="grid grid-cols-3 divide-x divide-border/60 text-center">
                   {activeMetrics.slice(0, 3).map((metric, idx) => (
-                    <div key={idx} className="px-2 sm:px-3 first:pl-0 last:pr-0">
+                    <div key={idx} className="px-1.5 sm:px-3 first:pl-0 last:pr-0 min-w-0">
                       <div
-                        className={`text-base sm:text-xl font-mono font-extrabold tracking-tight ${
+                        className={`text-sm sm:text-base md:text-xl font-mono font-extrabold tracking-tight truncate ${
                           metric.isAccent ? "text-accent" : "text-foreground"
                         }`}
                       >
                         {metric.value}
                       </div>
-                      <div className="text-[10px] sm:text-xs text-muted-foreground font-medium mt-1 leading-tight line-clamp-2">
+                      <div className="text-[9px] sm:text-xs text-muted-foreground font-medium mt-0.5 sm:mt-1 leading-tight line-clamp-2">
                         {metric.label}
                       </div>
                     </div>

@@ -6,6 +6,8 @@ import { HeroSection } from "@/components/HeroSection";
 import { PostCard } from "@/components/PostCard";
 import { ProjectCard } from "@/components/ProjectCard";
 import { SkillCard } from "@/components/SkillCard";
+import { HomepageProjectsGrid } from "@/components/HomepageProjectsGrid";
+import { SkillsInteractiveGrid } from "@/components/SkillsInteractiveGrid";
 import { CtaSection } from "@/components/CtaSection";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import {
@@ -178,13 +180,10 @@ export default async function HomePage() {
           </RevealOnScroll>
 
           {displayProjects.length > 0 ? (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 items-stretch [perspective:1400px]">
-              {displayProjects.map((project, idx) => (
-                <RevealOnScroll key={project.id} staggerIndex={idx} variant="spatial-3d" className="h-full">
-                  <ProjectCard project={project} index={idx} />
-                </RevealOnScroll>
-              ))}
-            </div>
+            <HomepageProjectsGrid
+              projects={displayProjects}
+              totalPublishedCount={allPublishedProjects.length}
+            />
           ) : (
             <EmptyState
               title="No published projects yet"
@@ -214,21 +213,7 @@ export default async function HomePage() {
             </div>
           </RevealOnScroll>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 items-stretch [perspective:1400px]">
-            {profile.skills.map((group, idx) => (
-              <RevealOnScroll
-                key={group.id || group.category || idx}
-                staggerIndex={idx}
-                variant="spatial-3d"
-                className="h-full"
-              >
-                <SkillCard
-                  group={group}
-                  index={idx}
-                />
-              </RevealOnScroll>
-            ))}
-          </div>
+          <SkillsInteractiveGrid skills={profile.skills as any} />
         </section>
       )}
 

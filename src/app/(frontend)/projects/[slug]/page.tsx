@@ -157,22 +157,22 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           )}
         </div>
 
-        <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+        <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground leading-[1.1] break-words">
           {project.title}
         </h1>
 
-        <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+        <p className="mt-4 text-base sm:text-lg leading-relaxed text-muted-foreground">
           {project.summary}
         </p>
 
         {/* Links & Repository */}
-        <div className="mt-6 flex flex-wrap items-center gap-4 pt-4 border-t border-border/50 text-sm">
+        <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-4 border-t border-border/50 text-sm">
           {project.repositoryUrl && (
             <a
               href={project.repositoryUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center rounded-lg border border-border bg-card px-4 py-2 font-medium text-foreground hover:bg-muted transition-colors"
+              className="inline-flex items-center justify-center rounded-lg border border-border bg-card px-4 py-2.5 font-medium text-foreground hover:bg-muted transition-colors text-center"
             >
               <svg className="mr-2 h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path
@@ -189,7 +189,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center rounded-lg bg-foreground px-4 py-2 font-medium text-background hover:opacity-90 transition-opacity"
+              className="inline-flex items-center justify-center rounded-lg bg-foreground px-4 py-2.5 font-medium text-background hover:opacity-90 transition-opacity text-center"
             >
               <svg className="mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />

@@ -107,7 +107,7 @@ export function Footer({
         {/* =====================================================================
          * MAIN MULTI-COLUMN GRID (System specs removed)
          * ===================================================================== */}
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-8 pb-12 border-b border-border/70">
+        <div className="grid grid-cols-1 gap-8 sm:gap-12 lg:grid-cols-12 lg:gap-8 pb-12 border-b border-border/70">
           
           {/* Column 1: Brand, Tagline, IST Clock & Direct Contact (6 cols) */}
           <div className="lg:col-span-6 flex flex-col items-start space-y-5">
@@ -197,7 +197,7 @@ export function Footer({
                     </svg>
                   )}
                 </span>
-                <span className="font-medium truncate max-w-[150px] xs:max-w-[180px] sm:max-w-none">{publicEmail}</span>
+                <span className="font-medium truncate max-w-[150px] xs:max-w-[200px] sm:max-w-none">{publicEmail}</span>
                 <span className="text-[10px] text-muted-foreground uppercase tracking-wider pl-1 shrink-0">
                   {copied ? "Copied!" : "Copy"}
                 </span>

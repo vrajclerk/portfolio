@@ -7,6 +7,7 @@ import { CtaSection } from "@/components/CtaSection";
 import { CopyEmailButton } from "@/components/CopyEmailButton";
 import { AboutLocationSection } from "@/components/AboutLocationSection";
 import { SkillCard } from "@/components/SkillCard";
+import { SkillsInteractiveGrid } from "@/components/SkillsInteractiveGrid";
 import { getProfile, getSiteSettings } from "@/lib/cms";
 import {
   generateBreadcrumbSchema,
@@ -133,14 +134,14 @@ export default async function AboutPage() {
           </div>
 
           {/* Display Headline with Fraunces Serif Accent */}
-          <h1 className="animate-fade-in-up delay-100 mt-6 text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground leading-[1.08] text-balance">
+          <h1 className="animate-fade-in-up delay-100 mt-6 text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground leading-[1.08] break-words text-balance">
             Architecting resilient systems with{" "}
             <span className="font-serif italic font-normal text-accent underline decoration-accent/30 decoration-wavy underline-offset-8 inline-block">
               engineering discipline.
             </span>
           </h1>
 
-          <p className="animate-fade-in-up delay-200 mt-6 text-base sm:text-lg leading-relaxed text-muted-foreground max-w-2xl text-balance">
+          <p className="animate-fade-in-up delay-200 mt-5 sm:mt-6 text-sm sm:text-base md:text-lg leading-relaxed text-muted-foreground max-w-2xl text-balance">
             {profile.headline ||
               "Full-stack software engineer specializing in TypeScript, PostgreSQL, and clean server-rendered architectures. Focused on evidence-based engineering, high-throughput reliability, and zero-cost cloud operational efficiency."}
           </p>
@@ -233,10 +234,10 @@ export default async function AboutPage() {
             </section>
 
             {/* Quick Actions Row */}
-            <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-2">
+            <div className="flex flex-col sm:flex-row sm:items-center flex-wrap gap-3 sm:gap-4 pt-2">
               <Link
                 href="/resume"
-                className="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-bold text-accent-foreground shadow-md transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-accent/30 active:scale-[0.98]"
+                className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-bold text-accent-foreground shadow-md transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-accent/30 active:scale-[0.98] text-center"
               >
                 <span>View Full Resume</span>
                 <span className="transition-transform duration-200 group-hover:translate-x-0.5">↗</span>
@@ -244,13 +245,15 @@ export default async function AboutPage() {
 
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card px-6 py-3 text-sm font-semibold text-foreground transition-all duration-200 hover:border-accent hover:text-accent hover:bg-accent/5 hover:-translate-y-0.5"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-border/80 bg-card px-6 py-3 text-sm font-semibold text-foreground transition-all duration-200 hover:border-accent hover:text-accent hover:bg-accent/5 hover:-translate-y-0.5 text-center"
               >
                 <span>Discuss a Role</span>
                 <span>→</span>
               </Link>
 
-              <CopyEmailButton email={publicEmail} />
+              <div className="flex justify-center sm:justify-start">
+                <CopyEmailButton email={publicEmail} />
+              </div>
             </div>
           </div>
 
@@ -316,31 +319,31 @@ export default async function AboutPage() {
               </div>
 
               {/* Engineering Telemetry & Production Metrics */}
-              <div className="mt-5 rounded-2xl border border-border/80 bg-card/90 dark:bg-card/75 p-4 sm:p-5 shadow-xs backdrop-blur-md">
+              <div className="mt-5 rounded-2xl border border-border/80 bg-card/90 dark:bg-card/75 p-3.5 sm:p-5 shadow-xs backdrop-blur-md">
                 <div className="grid grid-cols-3 divide-x divide-border/60 text-center font-mono">
-                  <div className="px-2">
-                    <div className="text-xl sm:text-2xl font-extrabold tracking-tight font-sans text-foreground">
+                  <div className="px-1.5 sm:px-2">
+                    <div className="text-base sm:text-2xl font-extrabold tracking-tight font-sans text-foreground">
                       1.5+
                     </div>
-                    <div className="mt-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <div className="mt-1 text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                       Prod Exp
                     </div>
                   </div>
 
-                  <div className="px-2">
-                    <div className="text-xl sm:text-2xl font-extrabold tracking-tight font-sans text-foreground">
+                  <div className="px-1.5 sm:px-2">
+                    <div className="text-base sm:text-2xl font-extrabold tracking-tight font-sans text-foreground">
                       &lt; 45ms
                     </div>
-                    <div className="mt-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <div className="mt-1 text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                       Edge TTFB
                     </div>
                   </div>
 
-                  <div className="px-2">
-                    <div className="text-xl sm:text-2xl font-extrabold tracking-tight font-sans text-accent">
+                  <div className="px-1.5 sm:px-2">
+                    <div className="text-base sm:text-2xl font-extrabold tracking-tight font-sans text-accent">
                       $0.00
                     </div>
-                    <div className="mt-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <div className="mt-1 text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                       Cloud Cost
                     </div>
                   </div>
@@ -403,7 +406,7 @@ export default async function AboutPage() {
           </div>
 
           {experience.length > 0 ? (
-            <div className="relative border-l-2 border-accent/30 dark:border-accent/40 ml-4 sm:ml-6 space-y-10 pl-6 sm:pl-10">
+            <div className="relative border-l-2 border-accent/30 dark:border-accent/40 ml-4 sm:ml-6 space-y-8 sm:space-y-10 pl-6 sm:pl-10">
               {experience.map((entry) => {
                 const startFormatted = entry.startDate
                   ? new Date(entry.startDate).toLocaleDateString("en-US", {
@@ -424,13 +427,13 @@ export default async function AboutPage() {
                 return (
                   <div key={entry.id || entry.role} className="relative group">
                     {/* Glowing Timeline Node */}
-                    <span className="absolute -left-[31px] sm:-left-[47px] top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-card ring-4 ring-background border-2 border-accent transition-transform duration-300 group-hover:scale-125 group-hover:bg-accent" />
+                    <span className="absolute -left-[33px] sm:-left-[49px] top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-card ring-4 ring-background border-2 border-accent transition-transform duration-300 group-hover:scale-125 group-hover:bg-accent" />
 
                     {/* Timeline Entry Card */}
-                    <div className="rounded-2xl border border-border/80 bg-card/90 dark:bg-card/60 p-5 sm:p-7 shadow-xs backdrop-blur-sm transition-all duration-300 hover:border-accent hover:shadow-md hover:-translate-y-0.5">
+                    <div className="rounded-2xl border border-border/80 bg-card/90 dark:bg-card/60 p-4 sm:p-7 shadow-xs backdrop-blur-sm transition-all duration-300 hover:border-accent hover:shadow-md hover:-translate-y-0.5">
                       <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 mb-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="text-lg font-bold text-foreground">
+                          <h3 className="text-base sm:text-lg font-bold text-foreground">
                             {entry.role}
                           </h3>
                           {entry.current && (
@@ -445,12 +448,12 @@ export default async function AboutPage() {
                         </span>
                       </div>
 
-                      <p className="text-sm font-semibold text-accent mb-3">
+                      <p className="text-xs sm:text-sm font-semibold text-accent mb-2.5">
                         {entry.organization}
                       </p>
 
                       {entry.summary && (
-                        <p className="text-sm leading-relaxed text-muted-foreground">
+                        <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground">
                           {entry.summary}
                         </p>
                       )}
@@ -470,28 +473,20 @@ export default async function AboutPage() {
          * PRACTICAL SKILLS & TECHNOLOGIES MATRIX
          * =================================================================== */}
         {skills.length > 0 && (
-          <section className="mb-20 sm:mb-28 pt-8 border-t border-border/80">
-            <div className="mb-10 pb-4 border-b border-border">
+          <section className="mb-14 sm:mb-28 pt-8 border-t border-border/80">
+            <div className="mb-6 sm:mb-10 pb-4 border-b border-border">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-accent">
                 Core Capabilities
               </span>
               <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl mt-1">
                 Technical Proficiencies & Practical Context
               </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1 text-xs sm:text-sm text-muted-foreground leading-relaxed">
                 Categorized by actual production application and real-world system architecture.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 items-stretch">
-              {skills.map((cat, idx) => (
-                <SkillCard
-                  key={cat.id || cat.category || idx}
-                  group={cat}
-                  index={idx}
-                />
-              ))}
-            </div>
+            <SkillsInteractiveGrid skills={skills as any} />
           </section>
         )}
 

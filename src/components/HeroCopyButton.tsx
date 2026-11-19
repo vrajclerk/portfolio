@@ -75,7 +75,7 @@ export function HeroCopyButton({ email }: HeroCopyButtonProps) {
       </span>
 
       {/* Email Address */}
-      <span className="font-semibold text-foreground tracking-tight transition-colors group-hover:text-accent truncate max-w-[150px] xs:max-w-[180px] sm:max-w-none">
+      <span className="font-semibold text-foreground tracking-tight transition-colors group-hover:text-accent truncate max-w-[150px] xs:max-w-[200px] sm:max-w-none">
         {email}
       </span>
 

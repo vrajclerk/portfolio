@@ -17,7 +17,7 @@ export function CtaSection({
   return (
     <section className="relative mx-auto max-w-5xl w-full px-4 sm:px-6 lg:px-8 my-16 sm:my-24">
       {/* Outer Card with Conic Rotating Border Beam & Multi-Layer Depth */}
-      <div className="relative rounded-[28px] sm:rounded-[36px] overflow-hidden p-6 sm:p-12 lg:p-16 border border-border/80 dark:border-white/10 shadow-2xl backdrop-blur-2xl transition-all duration-300">
+      <div className="relative rounded-[28px] sm:rounded-[36px] overflow-hidden p-5 sm:p-12 lg:p-16 border border-border/80 dark:border-white/10 shadow-2xl backdrop-blur-2xl transition-all duration-300">
         {/* Background Layer 1: Technical Grid Mesh */}
         <div
           aria-hidden="true"
@@ -58,7 +58,7 @@ export function CtaSection({
           </div>
 
           {/* Headline with Fraunces Serif Italic Accent */}
-          <h2 className="text-3xl sm:text-4xl lg:text-[46px] font-extrabold tracking-tight text-foreground leading-[1.12] text-balance">
+          <h2 className="text-2xl sm:text-4xl lg:text-[46px] font-extrabold tracking-tight text-foreground leading-[1.12] break-words text-balance">
             {headline || (
               <>
                 Interested in connecting or{" "}
@@ -70,12 +70,12 @@ export function CtaSection({
           </h2>
 
           {/* Subheadline Narrative */}
-          <p className="mx-auto mt-5 max-w-xl text-base sm:text-lg leading-relaxed text-muted-foreground text-balance">
+          <p className="mx-auto mt-4 sm:mt-5 max-w-xl text-sm sm:text-base md:text-lg leading-relaxed text-muted-foreground text-balance">
             {subheadline}
           </p>
 
           {/* Primary Action Buttons */}
-          <div className="mt-8 sm:mt-10 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+          <div className="mt-7 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
             {/* Primary Action: Discuss an Open Role */}
             <Link
               href="/contact"

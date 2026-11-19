@@ -77,6 +77,9 @@
   --color-badge-muted: var(--badge-muted);
   --color-badge-accent: var(--badge-accent);
 
+  /* Breakpoints */
+  --breakpoint-xs: 400px;
+
   /* Typography */
   --font-sans: var(--font-geist-sans), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-fraunces), Georgia, serif;
@@ -88,10 +91,13 @@
  * Base styles
  * --------------------------------------------------------------------------- */
 
+html,
 body {
   background-color: var(--background);
   color: var(--foreground);
   transition: background-color 0.25s ease, color 0.25s ease;
+  overflow-x: clip;
+  max-width: 100vw;
 }
 
 /* Visible focus ring for keyboard navigation (WCAG 2.2 AA §2.4.11) */
@@ -402,7 +408,26 @@ body {
   border-radius: 0.5rem;
   padding: 1rem;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   margin: 1.5rem 0;
+}
+
+.prose-content table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+}
+
+/* Hide scrollbars while preserving touch scrollability */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 .prose-content pre code {
@@ -509,6 +534,27 @@ body.custom-cursor-enabled [contenteditable="true"] {
 
 .reveal-visible .header-reveal-beam {
   width: 100%;
+}
+
+/* Mobile-optimized smooth 2D reveals: eliminates 3D subpixel font blur and GPU strain */
+@media (max-width: 640px) {
+  .reveal-spatial-card {
+    transform: translate3d(0, 20px, 0) scale(0.98);
+    filter: blur(0px);
+    box-shadow: none;
+  }
+  .reveal-spatial-card.reveal-visible {
+    transform: translate3d(0, 0, 0) scale(1) !important;
+    filter: blur(0px) !important;
+  }
+  .reveal-header-mode {
+    transform: translate3d(0, 14px, 0);
+    filter: blur(0px);
+  }
+  .reveal-header-mode.reveal-visible {
+    transform: translate3d(0, 0, 0) !important;
+    filter: blur(0px) !important;
+  }
 }
 
 /* Accessibility: reduced motion */

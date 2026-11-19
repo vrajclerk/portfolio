@@ -32,7 +32,7 @@ export function CtaCopyButton({ email }: CtaCopyButtonProps) {
       aria-label="Copy direct email address"
     >
       <span className="text-sm shrink-0">✉</span>
-      <span className="font-semibold truncate max-w-[150px] xs:max-w-[180px] sm:max-w-none">{email}</span>
+      <span className="font-semibold truncate max-w-[150px] xs:max-w-[200px] sm:max-w-none">{email}</span>
       <span
         className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase transition-colors ${
           copied

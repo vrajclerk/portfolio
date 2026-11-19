@@ -92,14 +92,14 @@ export default async function ContactPage() {
           </div>
 
           {/* Display Headline with Fraunces Serif Accent */}
-          <h1 className="animate-fade-in-up delay-100 mt-6 text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground leading-[1.08] text-balance">
+          <h1 className="animate-fade-in-up delay-100 mt-6 text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground leading-[1.08] break-words text-balance">
             Let&apos;s discuss an engineering{" "}
             <span className="font-serif italic font-normal text-accent underline decoration-accent/30 decoration-wavy underline-offset-8 inline-block">
               collaboration.
             </span>
           </h1>
 
-          <p className="animate-fade-in-up delay-200 mt-6 text-base sm:text-lg leading-relaxed text-muted-foreground max-w-2xl text-balance">
+          <p className="animate-fade-in-up delay-200 mt-5 sm:mt-6 text-sm sm:text-base md:text-lg leading-relaxed text-muted-foreground max-w-2xl text-balance">
             Always open to connecting with fellow engineers, technology teams, and discussing technical architectures, impactful engineering challenges, or career opportunities. Feel free to reach out directly.
           </p>
         </div>
@@ -107,13 +107,13 @@ export default async function ContactPage() {
         {/* ===================================================================
          * ASYMMETRIC GRID: TELEMETRY CHANNELS & INTERACTIVE FORM (5 / 7 Split)
          * =================================================================== */}
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14 items-start">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-14 items-start">
           
           {/* LEFT COLUMN: Communication Channels & Telemetry (5 Cols) */}
-          <div className="lg:col-span-5 space-y-6">
+          <div className="lg:col-span-5 space-y-5 sm:space-y-6">
             
             {/* Card 1: Direct Email Channel */}
-            <div className="rounded-3xl border border-border/80 bg-card/80 p-6 sm:p-7 shadow-xs backdrop-blur-md transition-all duration-300 hover:border-accent hover:shadow-md">
+            <div className="rounded-3xl border border-border/80 bg-card/80 p-5 sm:p-7 shadow-xs backdrop-blur-md transition-all duration-300 hover:border-accent hover:shadow-md">
               <div className="flex items-center justify-between mb-4">
                 <span className="text-xs font-mono font-bold uppercase tracking-wider text-accent flex items-center gap-2">
                   <span className="h-1.5 w-1.5 rounded-full bg-accent" />

@@ -499,7 +499,7 @@ export function TerminalDrawer() {
               onChange={(e) => setInputVal(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="type 'help', 'skills', 'projects'..."
-              className="flex-1 bg-transparent text-foreground placeholder:text-muted-foreground/50 focus:outline-hidden font-mono text-xs"
+              className="flex-1 bg-transparent text-foreground placeholder:text-muted-foreground/50 focus:outline-hidden font-mono text-base sm:text-xs"
               autoComplete="off"
               autoCapitalize="off"
               spellCheck="false"

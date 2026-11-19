@@ -131,8 +131,8 @@ export function SystemArchitectureDiagram() {
 
       {/* VIEW 1: DATA PIPELINE (Interactive Nodes) */}
       {activeView === "pipeline" && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
+        <div className="space-y-4 sm:space-y-6">
+          <div className="flex sm:grid sm:grid-cols-5 gap-2.5 overflow-x-auto pb-2 sm:pb-0 scrollbar-none [mask-image:linear-gradient(to_right,black_90%,transparent_100%)] sm:[mask-image:none]">
             {PIPELINE_NODES.map((node, idx) => {
               const isSelected = activeNode === node.id;
               return (
@@ -140,7 +140,7 @@ export function SystemArchitectureDiagram() {
                   key={node.id}
                   type="button"
                   onClick={() => setActiveNode(node.id)}
-                  className={`group relative text-left rounded-2xl border p-3.5 transition-all duration-200 cursor-pointer ${
+                  className={`group relative text-left rounded-2xl border p-3 sm:p-3.5 transition-all duration-200 cursor-pointer shrink-0 w-[150px] sm:w-auto ${
                     isSelected
                       ? "border-accent bg-accent/10 dark:bg-accent/15 shadow-md shadow-accent/10 scale-[1.02]"
                       : "border-border/80 bg-muted/30 hover:border-accent/40 hover:bg-muted/60"
@@ -160,7 +160,7 @@ export function SystemArchitectureDiagram() {
           {/* Active Node Deep-Dive Card */}
           <div className="rounded-2xl border border-accent/30 bg-muted/20 p-4 sm:p-5">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
-              <div className="font-bold text-sm text-foreground flex items-center gap-2">
+              <div className="font-bold text-sm text-foreground flex items-center gap-2 flex-wrap">
                 <span className="h-2 w-2 rounded-full bg-accent" />
                 <span>{selectedNodeData.label}</span>
                 <span className="text-xs font-mono font-normal text-muted-foreground">({selectedNodeData.role})</span>
@@ -182,11 +182,11 @@ export function SystemArchitectureDiagram() {
           <div className="text-xs text-muted-foreground mb-2">
             Prevents duplicate processing on network retries or double form submits:
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+          <div className="flex md:grid md:grid-cols-5 gap-3 overflow-x-auto pb-2 md:pb-0 scrollbar-none [mask-image:linear-gradient(to_right,black_90%,transparent_100%)] md:[mask-image:none]">
             {IDEMPOTENCY_STEPS.map((step) => (
               <div
                 key={step.step}
-                className="rounded-2xl border border-border/80 bg-muted/30 p-3.5 space-y-1.5"
+                className="rounded-2xl border border-border/80 bg-muted/30 p-3.5 space-y-1.5 shrink-0 w-[190px] md:w-auto"
               >
                 <span className="text-[10px] font-bold text-accent bg-accent/10 px-2 py-0.5 rounded-full border border-accent/20">
                   {step.step}
