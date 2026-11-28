@@ -2,8 +2,10 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { vercelPostgresAdapter } from "@payloadcms/db-vercel-postgres";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
+import { s3Storage } from "@payloadcms/storage-s3";
 import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 import { buildConfig } from "payload";
+import sharp from "sharp";
 
 import { Categories } from "@/collections/Categories";
 import { Media } from "@/collections/Media";
@@ -22,7 +24,15 @@ import { migrations } from "@/migrations";
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
 
+const hasR2Storage = Boolean(
+  (process.env.R2_ACCESS_KEY_ID || process.env.S3_ACCESS_KEY_ID) &&
+  (process.env.R2_SECRET_ACCESS_KEY || process.env.S3_SECRET_ACCESS_KEY) &&
+  (process.env.R2_BUCKET || process.env.S3_BUCKET) &&
+  (process.env.R2_ENDPOINT || process.env.S3_ENDPOINT)
+);
+
 export default buildConfig({
+  sharp,
   admin: {
     user: Users.slug,
     importMap: {
@@ -44,16 +54,35 @@ export default buildConfig({
     prodMigrations: migrations,
   }),
   plugins: [
-    ...(process.env.BLOB_READ_WRITE_TOKEN
+    ...(hasR2Storage
       ? [
-          vercelBlobStorage({
-            enabled: true,
+          s3Storage({
             collections: {
               media: true,
             },
-            token: process.env.BLOB_READ_WRITE_TOKEN,
+            bucket: process.env.R2_BUCKET || process.env.S3_BUCKET || "",
+            config: {
+              credentials: {
+                accessKeyId: process.env.R2_ACCESS_KEY_ID || process.env.S3_ACCESS_KEY_ID || "",
+                secretAccessKey:
+                  process.env.R2_SECRET_ACCESS_KEY || process.env.S3_SECRET_ACCESS_KEY || "",
+              },
+              region: process.env.R2_REGION || process.env.S3_REGION || "auto",
+              endpoint: process.env.R2_ENDPOINT || process.env.S3_ENDPOINT,
+              forcePathStyle: true,
+            },
           }),
         ]
-      : []),
+      : process.env.BLOB_READ_WRITE_TOKEN
+        ? [
+            vercelBlobStorage({
+              enabled: true,
+              collections: {
+                media: true,
+              },
+              token: process.env.BLOB_READ_WRITE_TOKEN,
+            }),
+          ]
+        : []),
   ],
 });

@@ -1,9 +1,20 @@
 import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
 
+const customMediaUrl = process.env.R2_PUBLIC_URL || process.env.S3_PUBLIC_URL;
+const r2CustomHost = customMediaUrl
+  ? (() => {
+      try {
+        return new URL(customMediaUrl).hostname;
+      } catch {
+        return undefined;
+      }
+    })()
+  : undefined;
+
 const nextConfig: NextConfig = {
   images: {
-    qualities: [75, 85],
+    qualities: [75, 85, 90],
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 30, // 30-day cache for optimized images
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
@@ -13,6 +24,26 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "**.public.blob.vercel-storage.com",
       },
+      {
+        protocol: "https",
+        hostname: "**.r2.dev",
+      },
+      {
+        protocol: "https",
+        hostname: "**.cloudflarestorage.com",
+      },
+      {
+        protocol: "https",
+        hostname: "**.supabase.co",
+      },
+      ...(r2CustomHost
+        ? [
+            {
+              protocol: "https" as const,
+              hostname: r2CustomHost,
+            },
+          ]
+        : []),
     ],
   },
   compress: true,

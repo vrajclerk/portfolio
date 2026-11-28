@@ -5,6 +5,7 @@ import Image from "next/image";
 import { draftMode } from "next/headers";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/Badge";
+import { BlogCoverHero } from "@/components/BlogCoverHero";
 import { ProjectCard } from "@/components/ProjectCard";
 import { PreviewBanner } from "@/components/PreviewBanner";
 import { RichTextRenderer } from "@/components/RichTextRenderer";
@@ -234,47 +235,11 @@ export default async function BlogPostDetailPage({ params }: PageProps) {
             </header>
 
             {/* Featured Cover Image or Document Viewer */}
-            {coverImage && normalizedCoverUrl && (
-              isCoverImagePdf ? (
-                <div className="mt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl border border-border/80 bg-muted/60 dark:bg-muted/30 p-5 shadow-xs">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-500/10 text-red-600 dark:text-red-400">
-                      <svg className="h-6 w-6 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9.5 8.5h-1V15H7V9h2.5c.83 0 1.5.67 1.5 1.5s-.67 1-1.5 1zm5 3.5h-2.5V9H14c.83 0 1.5.67 1.5 1.5v3c0 .83-.67 1.5-1.5 1.5zm3.5-3.5H17V15h-1.5V9H18v1.5h-1v1h1zM8.5 10v1h1c.28 0 .5-.22.5-.5s-.22-.5-.5-.5h-1zm4.5 1.5v2c0 .28.22.5.5.5h.5V11h-.5c-.28 0-.5.22-.5.5z"/>
-                      </svg>
-                    </div>
-                    <div>
-                      <h2 className="font-semibold text-foreground text-sm sm:text-base">
-                        Attached Slide Deck / Document
-                      </h2>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        PDF presentation uploaded with this article
-                      </p>
-                    </div>
-                  </div>
-                  <a
-                    href={normalizedCoverUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 shadow-xs"
-                  >
-                    <span>View PDF</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                </div>
-              ) : (
-                <div className="relative mt-8 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-border/80 bg-muted shadow-md">
-                  <Image
-                    src={normalizedCoverUrl}
-                    alt={coverImage.alt || post.title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 768px"
-                    className="object-cover object-center"
-                    priority
-                  />
-                </div>
-              )
-            )}
+            <BlogCoverHero
+              coverImage={coverImage}
+              normalizedCoverUrl={normalizedCoverUrl}
+              postTitle={post.title}
+            />
 
             {/* Main Body */}
             <div className="py-10">
