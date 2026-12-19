@@ -5,6 +5,7 @@ import {
   extractPostExcerpt,
   extractHashtags,
   convertTextToLexical,
+  inferCategorySlug,
 } from "../src/lib/buffer";
 import { Posts } from "../src/collections/Posts";
 import { Media } from "../src/collections/Media";
@@ -188,6 +189,35 @@ Remember that #TypeScript is great for type safety. #SystemDesign #concurrency_c
           process.env.BLOB_READ_WRITE_TOKEN = prevToken;
         }
       }
+    });
+  });
+
+  describe("Category Inference", () => {
+    test("maps diverse post topics to relevant categories", () => {
+      assert.equal(
+        inferCategorySlug("Post-Quantum Cryptography (PQC)", ["CyberSecurity"]),
+        "security-cryptography"
+      );
+      assert.equal(
+        inferCategorySlug("Today, I graduated with B.Tech", ["ConvocationDay"]),
+        "career-milestones"
+      );
+      assert.equal(
+        inferCategorySlug("Global Microsoft Azure outage", ["CloudComputing", "DevOps"]),
+        "cloud-devops"
+      );
+      assert.equal(
+        inferCategorySlug("Why Anthropic built Scion VCS", ["AI", "DeveloperTools"]),
+        "ai-developer-tooling"
+      );
+      assert.equal(
+        inferCategorySlug("The code was correct. I still asked for changes.", ["CodeReview"]),
+        "engineering-practices"
+      );
+      assert.equal(
+        inferCategorySlug("Until two requests arrived at the same time.", ["SystemDesign"]),
+        "architecture-systems"
+      );
     });
   });
 });

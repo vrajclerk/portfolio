@@ -537,6 +537,131 @@ export async function resolveTagsForHashtags(
   return tagIds;
 }
 
+const CATEGORY_RULES: ReadonlyArray<{
+  slug: string;
+  nameMatch: string;
+  keywords: string[];
+}> = [
+  {
+    slug: "security-cryptography",
+    nameMatch: "security",
+    keywords: [
+      "cybersecurity",
+      "post-quantum",
+      "postquantumcryptography",
+      "cryptography",
+      "encryption",
+      "pqc",
+      "cloudsecurity",
+      "vulnerability",
+    ],
+  },
+  {
+    slug: "career-milestones",
+    nameMatch: "career",
+    keywords: [
+      "graduated",
+      "convocation",
+      "convocationday",
+      "degree",
+      "verified achievement",
+      "certification",
+      "certified",
+      "nextchapter",
+    ],
+  },
+  {
+    slug: "cloud-devops",
+    nameMatch: "cloud",
+    keywords: [
+      "outage",
+      "disruption",
+      "incident",
+      "terraform",
+      "azure",
+      "microsoftazure",
+      "aws",
+      "devops",
+      "cloudinfrastructure",
+      "cloudcomputing",
+      "infrastructureascode",
+      "sitereliabilityengineering",
+      "sre",
+    ],
+  },
+  {
+    slug: "ai-developer-tooling",
+    nameMatch: "ai",
+    keywords: [
+      "ai",
+      "aicoding",
+      "aiengineering",
+      "scion",
+      "version control",
+      "git",
+      "developertools",
+      "coding assistant",
+      "anthropic",
+    ],
+  },
+  {
+    slug: "engineering-practices",
+    nameMatch: "practice",
+    keywords: [
+      "code review",
+      "codereview",
+      "requirements",
+      "asking better questions",
+      "developermindset",
+      "problemsolving",
+      "clean code",
+      "cleancode",
+      "codequality",
+      "maintainability",
+    ],
+  },
+  {
+    slug: "architecture-systems",
+    nameMatch: "architecture",
+    keywords: [
+      "architecture",
+      "system-design",
+      "systemdesign",
+      "systems",
+      "database",
+      "postgres",
+      "postgresql",
+      "backend",
+      "backendengineering",
+      "backenddevelopment",
+      "concurrency",
+      "idempotency",
+      "reliability",
+      "scalability",
+      "distributedsystems",
+    ],
+  },
+];
+
+/**
+ * Infers the best matching category slug for post text and hashtags.
+ */
+export function inferCategorySlug(text: string, hashtags: string[]): string {
+  const lowerText = text.toLowerCase();
+  const tagSlugs = hashtags.map((h) => formatSlug(h));
+
+  for (const rule of CATEGORY_RULES) {
+    const matched = rule.keywords.some(
+      (k) => lowerText.includes(k) || tagSlugs.includes(k)
+    );
+    if (matched) {
+      return rule.slug;
+    }
+  }
+
+  return "architecture-systems";
+}
+
 /**
  * Resolves or maps the post's primary category based on topic keywords and hashtags.
  */
@@ -548,66 +673,27 @@ export async function resolveCategoryForPost(
   try {
     const categoriesResult = await payload.find({
       collection: "categories",
-      limit: 20,
+      limit: 50,
     });
 
     const categories = categoriesResult.docs;
     if (categories.length === 0) return null;
 
-    const lowerText = text.toLowerCase();
-    const tagSlugs = hashtags.map((h) => formatSlug(h));
+    const targetSlug = inferCategorySlug(text, hashtags);
+    const targetRule = CATEGORY_RULES.find((r) => r.slug === targetSlug);
 
-    // Keyword mapping heuristics
-    const architectureKeywords = [
-      "architecture",
-      "system-design",
-      "systems",
-      "database",
-      "postgres",
-      "postgresql",
-      "backend",
-      "concurrency",
-      "reliability",
-      "scalability",
-    ];
-
-    const toolingKeywords = [
-      "typescript",
-      "javascript",
-      "nextjs",
-      "python",
-      "fastapi",
-      "git",
-      "testing",
-      "tooling",
-      "developer-experience",
-    ];
-
-    const hasArchMatch =
-      architectureKeywords.some((k) => lowerText.includes(k) || tagSlugs.includes(k));
-    const hasToolingMatch =
-      toolingKeywords.some((k) => lowerText.includes(k) || tagSlugs.includes(k));
-
-    if (hasArchMatch) {
-      const archCat = categories.find(
-        (c) => c.slug === "architecture-systems" || c.name.toLowerCase().includes("architecture")
-      );
-      if (archCat) {
-        return typeof archCat.id === "number" ? archCat.id : Number(archCat.id);
-      }
+    const matched = categories.find(
+      (c) =>
+        c.slug === targetSlug ||
+        (targetRule && c.name.toLowerCase().includes(targetRule.nameMatch))
+    );
+    if (matched) {
+      return typeof matched.id === "number" ? matched.id : Number(matched.id);
     }
 
-    if (hasToolingMatch) {
-      const toolCat = categories.find(
-        (c) => c.slug === "typescript-tooling" || c.name.toLowerCase().includes("typescript")
-      );
-      if (toolCat) {
-        return typeof toolCat.id === "number" ? toolCat.id : Number(toolCat.id);
-      }
-    }
-
-    // Default to the first available category
-    const defaultCat = categories[0];
+    // Default to Architecture & Systems or the first available category
+    const archCat = categories.find((c) => c.slug === "architecture-systems");
+    const defaultCat = archCat || categories[0];
     return typeof defaultCat.id === "number" ? defaultCat.id : Number(defaultCat.id);
   } catch (err) {
     console.warn("[Buffer Sync] Failed to resolve category:", err);

@@ -126,3 +126,31 @@ export const revalidateHomepageAfterChange: GlobalAfterChangeHook = ({
   }
   return doc;
 };
+
+export const revalidateCategoryAfterChange: CollectionAfterChangeHook = ({
+  doc,
+}) => {
+  try {
+    invalidateCmsCache("categories");
+    invalidateCmsCache("posts");
+    invalidateCmsCache("post");
+    revalidatePath("/blog");
+  } catch {
+    // Gracefully handle executions outside active Next.js request context
+  }
+  return doc;
+};
+
+export const revalidateCategoryAfterDelete: CollectionAfterDeleteHook = ({
+  doc,
+}) => {
+  try {
+    invalidateCmsCache("categories");
+    invalidateCmsCache("posts");
+    invalidateCmsCache("post");
+    revalidatePath("/blog");
+  } catch {
+    // Gracefully handle executions outside active Next.js request context
+  }
+  return doc;
+};

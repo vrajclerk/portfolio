@@ -1,6 +1,10 @@
 import type { CollectionConfig } from "payload";
 import { anyone } from "@/access/anyone";
 import { authenticated } from "@/access/authenticated";
+import {
+  revalidateCategoryAfterChange,
+  revalidateCategoryAfterDelete,
+} from "@/utilities/revalidate";
 import { formatSlug } from "@/utilities/slugify";
 
 export const Categories: CollectionConfig = {
@@ -8,6 +12,10 @@ export const Categories: CollectionConfig = {
   admin: {
     useAsTitle: "name",
     defaultColumns: ["name", "slug", "updatedAt"],
+  },
+  hooks: {
+    afterChange: [revalidateCategoryAfterChange],
+    afterDelete: [revalidateCategoryAfterDelete],
   },
   access: {
     read: anyone,
