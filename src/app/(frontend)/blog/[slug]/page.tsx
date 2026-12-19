@@ -54,19 +54,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         typeof post.coverImage.url === "string" &&
         post.coverImage.url.toLowerCase().endsWith(".pdf")));
 
-  const rawCoverUrl =
+  const coverImageUrl =
     !isCoverImagePdf &&
     post.coverImage &&
     typeof post.coverImage === "object" &&
     "url" in post.coverImage
       ? (post.coverImage.url as string)
       : undefined;
-
-  const coverImageUrl = rawCoverUrl
-    ? rawCoverUrl.startsWith("/api/media/file/")
-      ? `/media/${rawCoverUrl.replace("/api/media/file/", "")}`
-      : rawCoverUrl
-    : undefined;
 
   return {
     title,
@@ -144,11 +138,7 @@ export default async function BlogPostDetailPage({ params }: PageProps) {
       coverImage?.url?.toLowerCase().endsWith(".pdf")
   );
 
-  const normalizedCoverUrl = coverImage?.url
-    ? coverImage.url.startsWith("/api/media/file/")
-      ? `/media/${coverImage.filename || coverImage.url.replace("/api/media/file/", "")}`
-      : coverImage.url
-    : null;
+  const normalizedCoverUrl = coverImage?.url || null;
 
   const readingTime = calculateReadingTime(post.content);
   const headings = extractHeadingsFromLexical(post.content);

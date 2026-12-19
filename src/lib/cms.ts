@@ -80,6 +80,13 @@ function hasDatabaseConfigured(): boolean {
   return Boolean(process.env.DATABASE_URL || process.env.POSTGRES_URL);
 }
 
+function logCmsFallbackError(context: string, error: unknown): void {
+  console.warn(
+    `[cms] ${context} failed; falling back to fixtures:`,
+    error instanceof Error ? error.message : error
+  );
+}
+
 // Singleton payload instance promise to avoid repeated dynamic imports
 let cachedPayloadPromise: Promise<Payload | null> | null = null;
 
@@ -125,8 +132,8 @@ export const getSiteSettings = cache(async function getSiteSettings(): Promise<S
         setCached(cacheKey, settings);
         return settings;
       }
-    } catch {
-      // Fall back to fixture
+    } catch (error) {
+      logCmsFallbackError("getSiteSettings", error);
     }
   }
   setCached(cacheKey, fixtureSiteSettings);
@@ -149,8 +156,8 @@ export const getProfile = cache(async function getProfile(): Promise<Profile> {
         setCached(cacheKey, profile);
         return profile;
       }
-    } catch {
-      // Fall back to fixture
+    } catch (error) {
+      logCmsFallbackError("getProfile", error);
     }
   }
   setCached(cacheKey, fixtureProfile);
@@ -173,8 +180,8 @@ export const getHomepageSettings = cache(async function getHomepageSettings(): P
         setCached(cacheKey, settings);
         return settings;
       }
-    } catch {
-      // Fall back to fixture
+    } catch (error) {
+      logCmsFallbackError("getHomepageSettings", error);
     }
   }
   setCached(cacheKey, fixtureHomepageSettings);
@@ -226,8 +233,8 @@ export const getPublishedProjects = cache(async function getPublishedProjects(
         setCached(cacheKey, result.docs);
         return result.docs;
       }
-    } catch {
-      // Fall back to fixture
+    } catch (error) {
+      logCmsFallbackError("getPublishedProjects", error);
     }
   }
 
@@ -286,8 +293,8 @@ export const getProjectBySlug = cache(async function getProjectBySlug(
         if (!isDraftMode) setCached(cacheKey, doc);
         return doc;
       }
-    } catch {
-      // Fall through to fixture
+    } catch (error) {
+      logCmsFallbackError(`getProjectBySlug(${slug})`, error);
     }
   }
 
@@ -351,8 +358,8 @@ export const getPublishedPosts = cache(async function getPublishedPosts(
         setCached(cacheKey, result.docs);
         return result.docs;
       }
-    } catch {
-      // Fall back to fixture
+    } catch (error) {
+      logCmsFallbackError("getPublishedPosts", error);
     }
   }
 
@@ -424,8 +431,8 @@ export const getPostBySlug = cache(async function getPostBySlug(
         if (!isDraftMode) setCached(cacheKey, doc);
         return doc;
       }
-    } catch {
-      // Fall through to fixture
+    } catch (error) {
+      logCmsFallbackError(`getPostBySlug(${slug})`, error);
     }
   }
 
@@ -459,8 +466,8 @@ export const getAllCategories = cache(async function getAllCategories(): Promise
         setCached(cacheKey, result.docs);
         return result.docs;
       }
-    } catch {
-      // Fall through to fixture
+    } catch (error) {
+      logCmsFallbackError("getAllCategories", error);
     }
   }
   setCached(cacheKey, fixtureCategories);
@@ -483,8 +490,8 @@ export const getAllTags = cache(async function getAllTags(): Promise<Tag[]> {
         setCached(cacheKey, result.docs);
         return result.docs;
       }
-    } catch {
-      // Fall through to fixture
+    } catch (error) {
+      logCmsFallbackError("getAllTags", error);
     }
   }
   setCached(cacheKey, fixtureTags);

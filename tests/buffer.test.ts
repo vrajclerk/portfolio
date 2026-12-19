@@ -147,14 +147,47 @@ Remember that #TypeScript is great for type safety. #SystemDesign #concurrency_c
   });
 
   describe("Media & Carousel Slides Handling", () => {
-    test("Media collection afterRead hook normalizes url to /media/<filename>", () => {
-      const afterReadHook = Media.hooks?.afterRead?.[0];
-      assert.ok(afterReadHook, "Media afterRead hook must be registered");
+    test("Media collection afterRead hook normalizes url to /media/<filename> when Blob storage is disabled", () => {
+      const prevToken = process.env.BLOB_READ_WRITE_TOKEN;
+      delete process.env.BLOB_READ_WRITE_TOKEN;
+      try {
+        const afterReadHook = Media.hooks?.afterRead?.[0];
+        assert.ok(afterReadHook, "Media afterRead hook must be registered");
 
-      const testDoc = { filename: "buffer-test-image.jpg", url: "/api/media/file/buffer-test-image.jpg" };
-      // @ts-expect-error Mock hook invocation without full request context
-      const processed = afterReadHook({ doc: testDoc });
-      assert.equal(processed?.url, "/media/buffer-test-image.jpg");
+        const testDoc = { filename: "buffer-test-image.jpg", url: "/api/media/file/buffer-test-image.jpg" };
+        // @ts-expect-error Mock hook invocation without full request context
+        const processed = afterReadHook({ doc: testDoc });
+        assert.equal(processed?.url, "/media/buffer-test-image.jpg");
+      } finally {
+        if (prevToken !== undefined) {
+          process.env.BLOB_READ_WRITE_TOKEN = prevToken;
+        }
+      }
+    });
+
+    test("Media collection afterRead hook preserves Blob/API url for new uploads when Blob storage is enabled", () => {
+      const prevToken = process.env.BLOB_READ_WRITE_TOKEN;
+      process.env.BLOB_READ_WRITE_TOKEN = "vercel_blob_rw_test123_abc";
+      try {
+        const afterReadHook = Media.hooks?.afterRead?.[0];
+        assert.ok(afterReadHook, "Media afterRead hook must be registered");
+
+        const blobDoc = { filename: "new-upload-123.jpg", url: "/api/media/file/new-upload-123.jpg" };
+        // @ts-expect-error Mock hook invocation without full request context
+        const processedBlob = afterReadHook({ doc: blobDoc });
+        assert.equal(processedBlob?.url, "/api/media/file/new-upload-123.jpg");
+
+        const legacyDoc = { filename: "IMG_20240306_180503_775.webp", url: "/api/media/file/IMG_20240306_180503_775.webp" };
+        // @ts-expect-error Mock hook invocation without full request context
+        const processedLegacy = afterReadHook({ doc: legacyDoc });
+        assert.equal(processedLegacy?.url, "/media/IMG_20240306_180503_775.webp");
+      } finally {
+        if (prevToken === undefined) {
+          delete process.env.BLOB_READ_WRITE_TOKEN;
+        } else {
+          process.env.BLOB_READ_WRITE_TOKEN = prevToken;
+        }
+      }
     });
   });
 });
