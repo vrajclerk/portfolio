@@ -1029,9 +1029,6 @@ export interface HomepageSetting {
      * Select which interactive background experience to render site-wide (Concepts 2, 3, 4, 6, 7, 9).
      */
     backgroundStyle?: ('aurora' | 'isometric' | 'contours' | 'circuit' | 'nodes' | 'dotmatrix' | 'minimal') | null;
-    backgroundStyle?:
-      | ('aurora' | 'isometric' | 'contours' | 'circuit' | 'nodes' | 'dotmatrix' | 'minimal')
-      | null;
     lightAccent?: string | null;
     darkAccent?: string | null;
     surfaceStyle?: ('glass' | 'crisp') | null;
