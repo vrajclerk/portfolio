@@ -42,10 +42,21 @@ export function BlogFilterGrid({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Reset pagination when filters change
-  useEffect(() => {
+  const handleCategoryChange = (category: string) => {
+    setSelectedCategory(category);
     setVisibleCount(INITIAL_PAGE_SIZE);
-  }, [selectedCategory, selectedTag, searchQuery]);
+  };
+
+  const handleSearchChange = (query: string) => {
+    setSearchQuery(query);
+    setVisibleCount(INITIAL_PAGE_SIZE);
+  };
+
+  const handleReset = () => {
+    setSelectedCategory("all");
+    setSearchQuery("");
+    setVisibleCount(INITIAL_PAGE_SIZE);
+  };
 
   // Update URL without triggering server navigation
   useEffect(() => {
@@ -124,7 +135,7 @@ export function BlogFilterGrid({
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none [mask-image:linear-gradient(to_right,black_90%,transparent_100%)] md:[mask-image:none]">
           <button
             type="button"
-            onClick={() => setSelectedCategory("all")}
+            onClick={() => handleCategoryChange("all")}
             className={`whitespace-nowrap rounded-xl px-3.5 py-2 sm:py-1.5 text-xs font-mono font-medium transition-all duration-200 cursor-pointer ${
               selectedCategory === "all"
                 ? "bg-foreground text-background font-bold shadow-xs scale-102"
@@ -139,7 +150,7 @@ export function BlogFilterGrid({
               <button
                 key={cat.id}
                 type="button"
-                onClick={() => setSelectedCategory(cat.slug)}
+                onClick={() => handleCategoryChange(cat.slug)}
                 className={`whitespace-nowrap rounded-xl px-3.5 py-2 sm:py-1.5 text-xs font-mono font-medium transition-all duration-200 cursor-pointer ${
                   isActive
                     ? "bg-foreground text-background font-bold shadow-xs scale-102"
@@ -163,7 +174,7 @@ export function BlogFilterGrid({
             ref={searchInputRef}
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Search articles or topics..."
             className="w-full rounded-xl border border-border/80 bg-card/90 dark:bg-[#12161D]/90 py-2 sm:py-1.5 pl-9 pr-14 text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent transition-all backdrop-blur-md"
           />
@@ -175,7 +186,7 @@ export function BlogFilterGrid({
           {searchQuery && (
             <button
               type="button"
-              onClick={() => setSearchQuery("")}
+              onClick={() => handleSearchChange("")}
               className="absolute inset-y-0 right-7 flex items-center text-xs text-muted-foreground hover:text-foreground cursor-pointer px-1"
               aria-label="Clear search"
             >
@@ -195,10 +206,7 @@ export function BlogFilterGrid({
           {(selectedCategory !== "all" || searchQuery) && (
             <button
               type="button"
-              onClick={() => {
-                setSelectedCategory("all");
-                setSearchQuery("");
-              }}
+              onClick={handleReset}
               className="text-accent hover:underline cursor-pointer ml-1"
             >
               Reset
@@ -257,10 +265,7 @@ export function BlogFilterGrid({
           title="No matching engineering articles"
           description={`No articles found matching "${searchQuery || selectedCategory}". Try adjusting your keywords or filter.`}
           actionLabel="Clear all filters"
-          onAction={() => {
-            setSelectedCategory("all");
-            setSearchQuery("");
-          }}
+          onAction={handleReset}
         />
       )}
 

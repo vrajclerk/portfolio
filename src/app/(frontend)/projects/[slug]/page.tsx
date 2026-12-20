@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { draftMode } from "next/headers";
 import { notFound } from "next/navigation";
 import { Badge, type BadgeVariant } from "@/components/Badge";
@@ -13,7 +14,7 @@ import {
   getPublishedProjects,
   getSiteSettings,
 } from "@/lib/cms";
-import type { Post, Tag } from "@/payload-types";
+import type { Media, Post, Tag } from "@/payload-types";
 import {
   generateBreadcrumbSchema,
   generateProjectSchema,
@@ -69,9 +70,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ProjectDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const { isEnabled: isDraftMode } = await draftMode();
-  const [project, siteSettings] = await Promise.all([
+  const [project, siteSettings, allPublishedProjects] = await Promise.all([
     getProjectBySlug(slug, isDraftMode),
     getSiteSettings(),
+    getPublishedProjects(),
   ]);
 
   // Return 404 for missing slugs or unpublished content outside draft mode
@@ -111,6 +113,29 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           typeof p === "object" && p !== null && p._status === "published"
       ) as Post[])
     : [];
+
+  const coverImage =
+    project.coverImage &&
+    typeof project.coverImage === "object" &&
+    "url" in project.coverImage &&
+    project.coverImage.url
+      ? (project.coverImage as Media)
+      : null;
+
+  const galleryItems = Array.isArray(project.gallery)
+    ? (project.gallery.filter(
+        (m): m is Media => typeof m === "object" && m !== null && "url" in m && Boolean(m.url)
+      ) as Media[])
+    : [];
+
+  const metrics = Array.isArray(project.metrics) ? project.metrics : [];
+
+  const currentIdx = allPublishedProjects.findIndex((p) => p.slug === project.slug);
+  const prevProject = currentIdx > 0 ? allPublishedProjects[currentIdx - 1] : null;
+  const nextProject =
+    currentIdx >= 0 && currentIdx < allPublishedProjects.length - 1
+      ? allPublishedProjects[currentIdx + 1]
+      : null;
 
   return (
     <>
@@ -198,7 +223,39 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             </a>
           )}
         </div>
+
+        {/* Verified Project Telemetry Bar */}
+        {metrics.length > 0 && (
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {metrics.map((m, idx) => (
+              <div
+                key={m.id || idx}
+                className="rounded-2xl border border-border/80 bg-card/90 p-4 shadow-xs"
+              >
+                <div className="font-mono text-xl font-extrabold text-accent">{m.value}</div>
+                <div className="text-xs font-bold text-foreground mt-0.5">{m.label}</div>
+                {m.context && (
+                  <div className="text-[11px] text-muted-foreground mt-0.5">{m.context}</div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </header>
+
+      {/* Cover Image */}
+      {coverImage?.url && !coverImage.url.toLowerCase().endsWith(".pdf") && (
+        <div className="relative mt-8 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-border/80 bg-muted shadow-md">
+          <Image
+            src={coverImage.url}
+            alt={coverImage.alt || project.title}
+            fill
+            sizes="(max-width: 768px) 100vw, 896px"
+            className="object-cover object-center"
+            priority
+          />
+        </div>
+      )}
 
       {/* Case Study Content Sections */}
       <div className="space-y-12 py-10">
@@ -242,7 +299,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               <RichTextRenderer data={project.architecture} />
             </div>
 
-            <SystemArchitectureDiagram />
+            <SystemArchitectureDiagram spec={project.architectureDiagram} />
           </section>
         )}
 
@@ -335,6 +392,38 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           </section>
         )}
 
+        {/* Project Screenshots / Gallery */}
+        {galleryItems.length > 0 && (
+          <section className="pt-6 border-t border-border">
+            <h2 className="text-base font-bold text-foreground mb-4">
+              System Screenshots &amp; Visual Artifacts
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {galleryItems.map((item) => (
+                <figure
+                  key={item.id}
+                  className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs"
+                >
+                  <div className="relative aspect-[16/10] w-full bg-muted">
+                    <Image
+                      src={item.url!}
+                      alt={item.alt || project.title}
+                      fill
+                      sizes="(max-width: 640px) 100vw, 440px"
+                      className="object-cover object-center"
+                    />
+                  </div>
+                  {item.caption && (
+                    <figcaption className="px-3.5 py-2.5 text-xs text-muted-foreground">
+                      {item.caption}
+                    </figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Technologies Used */}
         {tags.length > 0 && (
           <section className="pt-6 border-t border-border">
@@ -366,6 +455,44 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               ))}
             </div>
           </section>
+        )}
+
+        {/* Previous / Next Case Study Navigation */}
+        {(prevProject || nextProject) && (
+          <nav
+            aria-label="Case study pagination"
+            className="pt-8 border-t border-border grid grid-cols-1 sm:grid-cols-2 gap-4"
+          >
+            {prevProject ? (
+              <Link
+                href={`/projects/${prevProject.slug}`}
+                className="group rounded-2xl border border-border/80 bg-card/80 p-4 transition-all hover:border-accent hover:-translate-y-0.5"
+              >
+                <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                  ← Previous Case Study
+                </span>
+                <div className="mt-1 font-bold text-sm text-foreground group-hover:text-accent transition-colors">
+                  {prevProject.title}
+                </div>
+              </Link>
+            ) : (
+              <div />
+            )}
+
+            {nextProject && (
+              <Link
+                href={`/projects/${nextProject.slug}`}
+                className="group rounded-2xl border border-border/80 bg-card/80 p-4 text-left sm:text-right transition-all hover:border-accent hover:-translate-y-0.5"
+              >
+                <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                  Next Case Study →
+                </span>
+                <div className="mt-1 font-bold text-sm text-foreground group-hover:text-accent transition-colors">
+                  {nextProject.title}
+                </div>
+              </Link>
+            )}
+          </nav>
         )}
       </div>
     </article>

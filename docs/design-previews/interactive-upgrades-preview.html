@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Engineering & Motion Preview — Vraj Clerk Portfolio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Geist+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      /* Dark Theme (Default): Matte Carbon & Blaze Orange */
+      --bg: #0E1013;
+      --bg-elevated: #131720;
+      --fg: #FFFFFF;
+      --muted: #161A22;
+      --muted-fg: #9BA3AF;
+      --border: #2D333F;
+      --accent: #FF6B00;
+      --accent-rgb: 255, 107, 0;
+      --accent-fg: #0E1013;
+      --accent-2: #38BDF8;
+      --accent-2-rgb: 56, 189, 248;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --grid-line: rgba(255, 255, 255, 0.035);
+      --glass: rgba(18, 22, 29, 0.88);
+      --shadow: 0 22px 55px -18px rgba(0, 0, 0, 0.78);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body.light-theme {
+      /* Light Theme: Nordic Ice & Deep Cobalt */
+      --bg: #F8FAFC;
+      --bg-elevated: #FFFFFF;
+      --fg: #0F172A;
+      --muted: #F1F5F9;
+      --muted-fg: #475569;
+      --border: #CBD5E1;
+      --accent: #1D4ED8;
+      --accent-rgb: 29, 78, 216;
+      --accent-fg: #FFFFFF;
+      --accent-2: #0284C7;
+      --accent-2-rgb: 2, 132, 199;
+      --emerald: #059669;
+      --amber: #D97706;
+      --grid-line: rgba(15, 23, 42, 0.045);
+      --glass: rgba(255, 255, 255, 0.9);
+      --shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.14);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(var(--accent-rgb), 0.11) 0%, transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(var(--accent-2-rgb), 0.08) 0%, transparent 40%),
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .mono { font-family: 'Geist Mono', ui-monospace, monospace; }
+    .serif-italic { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-weight: 400; }
+
+    /* Reduced Motion Override */
+    body.reduced-motion *,
+    body.reduced-motion *::before,
+    body.reduced-motion *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ------------------------------------------------------------------
+     * FLOATING PREVIEW STUDIO HUD
+     * ------------------------------------------------------------------ */
+    .studio-hud {
+      position: sticky;
+      top: 14px;
+      z-index: 100;
+      max-width: 1120px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+    }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: pulseRing 2s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .hud-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      text-decoration: none;
+      color: var(--muted-fg);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .hud-pill:hover {
+      color: var(--fg);
+      background: var(--muted);
+      border-color: var(--border);
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-chip {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--muted);
+      color: var(--fg);
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.2s ease;
+    }
+    .btn-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ------------------------------------------------------------------
+     * LAYOUT & SECTION HEADERS
+     * ------------------------------------------------------------------ */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 18px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 72px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .section-head::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 160px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), transparent);
+    }
+
+    .eyebrow {
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    h1, h2 {
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+    }
+
+    h2 { font-size: clamp(1.5rem, 2.5vw, 2rem); font-weight: 800; }
+
+    .lead-copy {
+      color: var(--muted-fg);
+      font-size: 14px;
+      max-width: 640px;
+      margin-top: 6px;
+    }
+
+    /* ------------------------------------------------------------------
+     * 1. KINETIC MOTION, SHARED-ELEMENT NAV, SPOTLIGHT & MAGNETIC CTA
+     * ------------------------------------------------------------------ */
+    .hero-demo-card {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      border-radius: 26px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sliding-nav-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 5px;
+      border-radius: 999px;
+      background: var(--muted);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .sliding-pill-indicator {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      height: calc(100% - 10px);
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(var(--accent-rgb), 0.45);
+      box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.18);
+      transition: transform 0.42s var(--spring), width 0.42s var(--spring);
+      z-index: 0;
+    }
+
+    .sliding-nav-btn {
+      position: relative;
+      z-index: 1;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--muted-fg);
+      font-family: 'Geist Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      transition: color 0.2s ease;
+    }
+    .sliding-nav-btn.active {
+      color: var(--fg);
+      font-weight: 700;
+    }
+
+    .kinetic-headline {
+      font-size: clamp(2rem, 4.4vw, 3.4rem);
+      font-weight: 800;
+      line-height: 1.08;
+      margin-bottom: 16px;
+    }
+
+    .kinetic-word {
+      display: inline-block;
+      margin-right: 0.24em;
+      transition: transform 0.55s var(--ease-out), opacity 0.55s var(--ease-out);
+    }
+
+    .kinetic-word.is-hidden {
+      opacity: 0;
+      transform: translate3d(0, 22px, 0);
+    }
+
+    .kinetic-accent {
+      color: var(--accent);
+      text-decoration: underline;
+      text-decoration-style: wavy;
+      text-decoration-color: rgba(var(--accent-rgb), 0.4);
+      text-underline-offset: 8px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    /* Magnetic CTA */
+    .magnetic-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: none;
+      cursor: pointer;
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 13px 24px;
+      border-radius: 999px;
+      box-shadow: 0 12px 28px -10px rgba(var(--accent-rgb), 0.65);
+      transition: transform 0.22s var(--spring), filter 0.2s ease;
+      will-change: transform;
+      overflow: hidden;
+    }
+
+    .magnetic-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.32) 50%, transparent 70%);
+      transform: translateX(-120%);
+      transition: transform 0.65s ease;
+    }
+
+    .magnetic-btn:hover::after {
+      transform: translateX(120%);
+    }
+
+    .spotlight-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    @media (max-width: 820px) {
+      .spotlight-grid { grid-template-columns: 1fr; }
+    }
+
+    .spotlight-card {
+      position: relative;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--muted);
+      padding: 20px;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.25s var(--ease-out), border-color 0.25s ease;
+      --mx: 50%;
+      --my: 50%;
+    }
+
+    .spotlight-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(280px circle at var(--mx) var(--my), rgba(var(--accent-rgb), 0.22), transparent 70%);
+      transition: opacity 0.25s ease;
+    }
+
+    .spotlight-card:hover::before { opacity: 1; }
+    .spotlight-card:hover { border-color: rgba(var(--accent-rgb), 0.6); }
+
+    .spotlight-card h3 { font-size: 15px; margin-bottom: 6px; position: relative; }
+    .spotlight-card p { font-size: 12.5px; color: var(--muted-fg); position: relative; }
+
+    /* ------------------------------------------------------------------
+     * 2. INTERACTIVE LIVE PIPELINE & REQUEST SIMULATOR
+     * ------------------------------------------------------------------ */
+    .simulator-shell {
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      background: var(--bg-elevated);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .sim-modes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sim-btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--muted);
+      color: var(--fg);
+      font-family: 'Geist Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .sim-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .sim-btn.active {
+      background: rgba(var(--accent-rgb), 0.14);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .pipeline-stage {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--bg);
+      padding: 22px 16px;
+      overflow-x: auto;
+    }
+
+    .pipeline-svg {
+      width: 100%;
+      min-width: 740px;
+      height: 220px;
+      display: block;
+    }
+
+    .node-box {
+      fill: var(--bg-elevated);
+      stroke: var(--border);
+      stroke-width: 1.5;
+      transition: stroke 0.25s ease, fill 0.25s ease;
+    }
+
+    .node-box.is-hit {
+      stroke: var(--accent);
+      fill: rgba(var(--accent-rgb), 0.12);
+    }
+
+    .node-box.is-guard {
+      stroke: var(--emerald);
+      fill: rgba(16, 185, 129, 0.14);
+    }
+
+    .edge-line {
+      stroke: var(--border);
+      stroke-width: 2;
+      stroke-dasharray: 5 5;
+      fill: none;
+    }
+
+    .edge-line.is-active {
+      stroke: var(--accent);
+      stroke-dasharray: 6 4;
+      animation: dashFlow 0.7s linear infinite;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -20; }
+    }
+
+    .sim-bottom-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    @media (max-width: 820px) {
+      .sim-bottom-grid { grid-template-columns: 1fr; }
+    }
+
+    .trace-console {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #07090C;
+      color: #E2E8F0;
+      padding: 14px;
+      font-family: 'Geist Mono', monospace;
+      font-size: 11.5px;
+      height: 158px;
+      overflow-y: auto;
+    }
+    .trace-line { margin-bottom: 6px; line-height: 1.45; }
+    .trace-ok { color: #34D399; }
+    .trace-warn { color: #FBBF24; }
+    .trace-accent { color: #FF8A3D; }
+
+    .sim-kpis {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .kpi-tile {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--muted);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .kpi-val {
+      font-family: 'Geist Mono', monospace;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .kpi-lbl { font-size: 11px; color: var(--muted-fg); margin-top: 2px; }
+
+    /* ------------------------------------------------------------------
+     * 3. INTERACTIVE BACKEND WORKBENCH (OPENSEARCH / CDC / HEALTH)
+     * ------------------------------------------------------------------ */
+    .workbench-card {
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      background: var(--bg-elevated);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .wb-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px 20px;
+      background: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .wb-tab {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--muted-fg);
+      font-family: 'Geist Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 10px;
+      transition: all 0.2s ease;
+    }
+    .wb-tab.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+
+    .wb-body { padding: 24px; }
+    .wb-panel { display: none; animation: panelIn 0.3s var(--ease-out); }
+    .wb-panel.active { display: block; }
+
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .split-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .split-2 { grid-template-columns: 1fr; }
+    }
+
+    .control-box {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--muted);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field-label {
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted-fg);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .toggle-pill {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--fg);
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+    .toggle-pill.active {
+      border-color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.16);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .code-pane {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #07090C;
+      color: #E2E8F0;
+      padding: 16px;
+      font-family: 'Geist Mono', monospace;
+      font-size: 12px;
+      overflow-x: auto;
+      line-height: 1.55;
+      white-space: pre;
+    }
+
+    /* CDC Flow Pills */
+    .cdc-pipeline {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    @media (max-width: 760px) {
+      .cdc-pipeline { grid-template-columns: 1fr; }
+    }
+
+    .cdc-step {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--muted);
+      padding: 14px;
+      transition: all 0.25s ease;
+    }
+    .cdc-step.active {
+      border-color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.12);
+      transform: translateY(-2px);
+    }
+
+    /* ------------------------------------------------------------------
+     * 4. INTERACTIVE FLAGSHIP PROJECT EXPLORER
+     * ------------------------------------------------------------------ */
+    .explorer-shell {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    @media (max-width: 880px) {
+      .explorer-shell { grid-template-columns: 1fr; }
+    }
+
+    .proj-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .proj-item {
+      cursor: pointer;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--fg);
+      border-radius: 18px;
+      padding: 16px;
+      transition: all 0.22s var(--ease-out);
+    }
+    .proj-item:hover {
+      border-color: rgba(var(--accent-rgb), 0.55);
+      transform: translateX(4px);
+    }
+    .proj-item.active {
+      border-color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.1);
+      box-shadow: 0 10px 25px -12px rgba(var(--accent-rgb), 0.45);
+    }
+
+    .proj-stage {
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: var(--bg-elevated);
+      padding: 26px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .proj-stage-anim {
+      animation: panelIn 0.32s var(--ease-out);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .tag {
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--muted);
+    }
+
+    .adr-box {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--muted);
+      padding: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FLOATING STUDIO HUD -->
+  <div class="studio-hud">
+    <div class="hud-bar">
+      <div class="hud-brand">
+        <span class="live-dot"></span>
+        <span>Interactive Upgrades Preview</span>
+        <span class="mono" style="color: var(--muted-fg); font-weight: 500;">• Vraj Clerk</span>
+      </div>
+
+      <nav class="hud-links" aria-label="Preview Sections">
+        <a href="#sec-motion" class="hud-pill">1. Kinetic Motion</a>
+        <a href="#sec-simulator" class="hud-pill">2. Pipeline Sim</a>
+        <a href="#sec-workbench" class="hud-pill">3. Backend Workbench</a>
+        <a href="#sec-explorer" class="hud-pill">4. Project Explorer</a>
+      </nav>
+
+      <div class="hud-controls">
+        <button type="button" id="motionToggleBtn" class="btn-chip">Motion: ON</button>
+        <button type="button" id="themeToggleBtn" class="btn-chip">☀ Light Mode</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+
+    <!-- ================================================================
+         SECTION 1: KINETIC MOTION, SHARED PILL NAV & MAGNETIC INTERACTIONS
+         ================================================================ -->
+    <section id="sec-motion">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">01 / Motion Choreography</span>
+          <h2>Kinetic Typography, Sliding Pills &amp; Pointer Physics</h2>
+          <p class="lead-copy">
+            Powered by spring physics (targeting <code>motion/react</code> in Next.js): shared-element pill tabs, staggered word entrance, pointer spotlight tracking, and magnetic primary CTAs.
+          </p>
+        </div>
+        <button type="button" id="replayKineticBtn" class="btn-chip">↻ Replay Entrance</button>
+      </div>
+
+      <div class="hero-demo-card">
+        <!-- Shared-element sliding navigation pill -->
+        <div class="sliding-nav-wrap" id="slidingNav">
+          <div class="sliding-pill-indicator" id="slidingIndicator"></div>
+          <button type="button" class="sliding-nav-btn active">Overview</button>
+          <button type="button" class="sliding-nav-btn">Projects</button>
+          <button type="button" class="sliding-nav-btn">Architecture</button>
+          <button type="button" class="sliding-nav-btn">Journey</button>
+          <button type="button" class="sliding-nav-btn">Writing</button>
+        </div>
+
+        <!-- Staggered Kinetic Headline -->
+        <div class="kinetic-headline" id="kineticHeadline">
+          <span class="kinetic-word">Systems</span>
+          <span class="kinetic-word">built</span>
+          <span class="kinetic-word">to</span>
+          <span class="kinetic-word serif-italic kinetic-accent">scale.</span>
+        </div>
+
+        <p style="color: var(--muted-fg); max-width: 650px; font-size: 15px;">
+          Move your pointer across the primary CTA button and cards below to test magnetic attraction, subtle 3D tilt, and radial spotlight illumination.
+        </p>
+
+        <div class="cta-row">
+          <button type="button" class="magnetic-btn" id="magneticCta">
+            <span>Explore Case Studies</span>
+            <span>→</span>
+          </button>
+          <span class="mono" style="font-size: 11px; color: var(--muted-fg);">
+            Hover &amp; move pointer near button for magnetic spring
+          </span>
+        </div>
+
+        <!-- Pointer Spotlight + 3D Tilt Cards -->
+        <div class="spotlight-grid">
+          <div class="spotlight-card tilt-card">
+            <span class="eyebrow" style="margin-bottom: 4px;">FastAPI &amp; AsyncIO</span>
+            <h3>Sub-100ms Request Paths</h3>
+            <p>Offloading heavy leaderboard &amp; ranking computation to background workers under 800+ Locust users.</p>
+          </div>
+          <div class="spotlight-card tilt-card">
+            <span class="eyebrow" style="margin-bottom: 4px;">DynamoDB + OpenSearch</span>
+            <h3>Master-Child CDC Indexing</h3>
+            <p>Hierarchical catalog attributes synchronized via DynamoDB Streams and reusable Python query libraries.</p>
+          </div>
+          <div class="spotlight-card tilt-card">
+            <span class="eyebrow" style="margin-bottom: 4px;">PostgreSQL Reliability</span>
+            <h3>Idempotent Event Ingestion</h3>
+            <p>Composite deduplication guards preventing double mutations during network retry storms.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 2: LIVE BACKEND PIPELINE & REQUEST SIMULATOR
+         ================================================================ -->
+    <section id="sec-simulator">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">02 / Hero &amp; Architecture Feature</span>
+          <h2>Interactive Backend Request &amp; Fault Simulator</h2>
+          <p class="lead-copy">
+            Instead of a static architecture graphic, visitors can trigger real backend scenarios and watch animated packets, deduplication guards, and async worker queues respond live.
+          </p>
+        </div>
+      </div>
+
+      <div class="simulator-shell">
+        <div class="sim-toolbar">
+          <div class="sim-modes">
+            <button type="button" class="sim-btn active" data-sim="normal">
+              <span>▶</span> Normal Request (200 OK)
+            </button>
+            <button type="button" class="sim-btn" data-sim="duplicate">
+              <span>🛡</span> Duplicate Webhook (Idempotency)
+            </button>
+            <button type="button" class="sim-btn" data-sim="burst">
+              <span>⚡</span> 800+ Locust Burst (Queue Offload)
+            </button>
+          </div>
+          <span class="mono" id="simStateLabel" style="font-size: 11px; color: var(--emerald); font-weight: 700;">
+            READY • CLICK A SCENARIO
+          </span>
+        </div>
+
+        <!-- Animated Topology SVG -->
+        <div class="pipeline-stage">
+          <svg class="pipeline-svg" viewBox="0 0 860 220" id="pipelineSvg">
+            <!-- Edges -->
+            <path id="edge-1" class="edge-line" d="M 135 110 L 205 110" />
+            <path id="edge-2" class="edge-line" d="M 345 110 L 415 110" />
+            <path id="edge-3" class="edge-line" d="M 555 110 L 635 65" />
+            <path id="edge-4" class="edge-line" d="M 555 110 L 635 160" />
+
+            <!-- Node 1: API Gateway -->
+            <g transform="translate(15, 72)">
+              <rect id="node-gw" class="node-box" width="120" height="76" rx="14" />
+              <text x="14" y="28" fill="var(--accent)" font-family="Geist Mono" font-size="10" font-weight="700">01 INGRESS</text>
+              <text x="14" y="48" fill="var(--fg)" font-size="13" font-weight="800">API Gateway</text>
+              <text x="14" y="64" fill="var(--muted-fg)" font-family="Geist Mono" font-size="10">TLS • Auth0 JWT</text>
+            </g>
+
+            <!-- Node 2: FastAPI -->
+            <g transform="translate(205, 72)">
+              <rect id="node-api" class="node-box" width="140" height="76" rx="14" />
+              <text x="14" y="28" fill="var(--accent)" font-family="Geist Mono" font-size="10" font-weight="700">02 COMPUTE</text>
+              <text x="14" y="48" fill="var(--fg)" font-size="13" font-weight="800">FastAPI Service</text>
+              <text x="14" y="64" fill="var(--muted-fg)" font-family="Geist Mono" font-size="10">Pydantic • Async</text>
+            </g>
+
+            <!-- Node 3: Idempotency & Queue -->
+            <g transform="translate(415, 72)">
+              <rect id="node-guard" class="node-box" width="140" height="76" rx="14" />
+              <text x="14" y="28" fill="var(--accent)" font-family="Geist Mono" font-size="10" font-weight="700">03 GUARD / QUEUE</text>
+              <text x="14" y="48" fill="var(--fg)" font-size="13" font-weight="800">Dedup &amp; Buffer</text>
+              <text x="14" y="64" fill="var(--muted-fg)" font-family="Geist Mono" font-size="10">Unique Key • Async</text>
+            </g>
+
+            <!-- Node 4A: PostgreSQL -->
+            <g transform="translate(635, 25)">
+              <rect id="node-pg" class="node-box" width="205" height="76" rx="14" />
+              <text x="14" y="28" fill="var(--accent-2)" font-family="Geist Mono" font-size="10" font-weight="700">04A ACID STORE</text>
+              <text x="14" y="48" fill="var(--fg)" font-size="13" font-weight="800">PostgreSQL</text>
+              <text x="14" y="64" fill="var(--muted-fg)" font-family="Geist Mono" font-size="10">ON CONFLICT DO NOTHING</text>
+            </g>
+
+            <!-- Node 4B: OpenSearch / AWS -->
+            <g transform="translate(635, 122)">
+              <rect id="node-os" class="node-box" width="205" height="76" rx="14" />
+              <text x="14" y="28" fill="var(--accent-2)" font-family="Geist Mono" font-size="10" font-weight="700">04B SEARCH &amp; CDC</text>
+              <text x="14" y="48" fill="var(--fg)" font-size="13" font-weight="800">OpenSearch + Streams</text>
+              <text x="14" y="64" fill="var(--muted-fg)" font-family="Geist Mono" font-size="10">&lt;100ms Indexed Query</text>
+            </g>
+
+            <!-- Dynamic Packet Layer -->
+            <g id="packetLayer"></g>
+          </svg>
+        </div>
+
+        <div class="sim-bottom-grid">
+          <div class="trace-console" id="traceConsole" aria-live="polite">
+            <div class="trace-line trace-accent">[sys] Simulator initialized. Select a scenario above to trace execution.</div>
+          </div>
+
+          <div class="sim-kpis">
+            <div class="kpi-tile">
+              <span class="kpi-val" id="kpiLatency">38ms</span>
+              <span class="kpi-lbl">API Ack Latency</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-val" id="kpiDupes">0</span>
+              <span class="kpi-lbl">Duplicate Mutations</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-val" id="kpiQueue">0</span>
+              <span class="kpi-lbl">Queued Burst Jobs</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-val" id="kpiStatus">200 OK</span>
+              <span class="kpi-lbl">Last Response</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 3: INTERACTIVE BACKEND WORKBENCH
+         ================================================================ -->
+    <section id="sec-workbench">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">03 / Interactive Engineering Sandbox</span>
+          <h2>Backend Architecture &amp; Query Workbench</h2>
+          <p class="lead-copy">
+            Hands-on exploration of your real production specialties: reusable Python OpenSearch query builders, DynamoDB Streams CDC indexing, and live health telemetry.
+          </p>
+        </div>
+      </div>
+
+      <div class="workbench-card">
+        <div class="wb-tabs" role="tablist">
+          <button type="button" class="wb-tab active" data-wb="opensearch">OpenSearch Query Builder</button>
+          <button type="button" class="wb-tab" data-wb="cdc">DynamoDB Streams CDC</button>
+          <button type="button" class="wb-tab" data-wb="health">/api/health Telemetry</button>
+        </div>
+
+        <div class="wb-body">
+          <!-- TAB 1: OpenSearch Master-Child Query Builder -->
+          <div class="wb-panel active" id="wb-opensearch">
+            <div class="split-2">
+              <div class="control-box">
+                <div>
+                  <span class="field-label">Hierarchy Level (Master-Child)</span>
+                  <div class="filter-pills" id="osLevelPills">
+                    <button type="button" class="toggle-pill active" data-val="master">Master Material</button>
+                    <button type="button" class="toggle-pill" data-val="child">Child Variant</button>
+                  </div>
+                </div>
+                <div>
+                  <span class="field-label">Query Clauses</span>
+                  <div class="filter-pills" id="osClausePills">
+                    <button type="button" class="toggle-pill active" data-clause="fuzzy">Multi-Match Fuzzy</button>
+                    <button type="button" class="toggle-pill active" data-clause="audit">Audit Active Only</button>
+                    <button type="button" class="toggle-pill" data-clause="facets">Include Facet Aggs</button>
+                  </div>
+                </div>
+                <p style="font-size: 12px; color: var(--muted-fg);">
+                  Mirrors your internal Python OpenSearch package at Techlusion that encapsulates complex hierarchical queries for product teams.
+                </p>
+              </div>
+              <pre class="code-pane" id="osCodeOutput"></pre>
+            </div>
+          </div>
+
+          <!-- TAB 2: DynamoDB Streams CDC -->
+          <div class="wb-panel" id="wb-cdc">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+              <div>
+                <h3 style="font-size: 16px;">Master-Child Material Mutation → OpenSearch Sync</h3>
+                <p style="font-size: 12.5px; color: var(--muted-fg);">
+                  Trigger a simulated material attribute update and watch the CDC stream propagate without dual-write race conditions.
+                </p>
+              </div>
+              <button type="button" class="magnetic-btn" id="triggerCdcBtn" style="padding: 10px 18px; font-size: 12px;">
+                ▶ Dispatch Material Update
+              </button>
+            </div>
+
+            <div class="cdc-pipeline" id="cdcPipeline">
+              <div class="cdc-step" data-step="0">
+                <span class="eyebrow">Step 01</span>
+                <strong>DynamoDB PutItem</strong>
+                <p style="font-size: 12px; color: var(--muted-fg); margin-top: 4px;">Master attribute updated + audit version written.</p>
+              </div>
+              <div class="cdc-step" data-step="1">
+                <span class="eyebrow">Step 02</span>
+                <strong>DynamoDB Stream</strong>
+                <p style="font-size: 12px; color: var(--muted-fg); margin-top: 4px;">Emits ordered NEW_AND_OLD_IMAGES CDC record.</p>
+              </div>
+              <div class="cdc-step" data-step="2">
+                <span class="eyebrow">Step 03</span>
+                <strong>AWS Lambda Consumer</strong>
+                <p style="font-size: 12px; color: var(--muted-fg); margin-top: 4px;">Python worker flattens hierarchical child attributes.</p>
+              </div>
+              <div class="cdc-step" data-step="3">
+                <span class="eyebrow">Step 04</span>
+                <strong>OpenSearch Bulk Upsert</strong>
+                <p style="font-size: 12px; color: var(--muted-fg); margin-top: 4px;">Index refreshed (~180ms propagation, 0 lost events).</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: Live Health Probe -->
+          <div class="wb-panel" id="wb-health">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px;">
+              <div>
+                <h3 style="font-size: 16px;">Runtime Health &amp; Telemetry Endpoint</h3>
+                <p style="font-size: 12.5px; color: var(--muted-fg);">Simulates probing <code>GET /api/health</code> with real-time response inspection.</p>
+              </div>
+              <button type="button" class="magnetic-btn" id="runHealthBtn" style="padding: 10px 18px; font-size: 12px;">
+                ⚡ Run Health Probe
+              </button>
+            </div>
+            <pre class="code-pane" id="healthOutput">{
+  "status": "ready",
+  "hint": "Click 'Run Health Probe' to inspect simulated diagnostic telemetry."
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 4: INTERACTIVE FLAGSHIP PROJECT EXPLORER
+         ================================================================ -->
+    <section id="sec-explorer">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">04 / Creative Case Study Navigation</span>
+          <h2>Interactive Flagship Project Explorer</h2>
+          <p class="lead-copy">
+            Seamless project-to-project switching with live architectural decisions, stack context, and verified metrics — before visitors even leave the homepage.
+          </p>
+        </div>
+      </div>
+
+      <div class="explorer-shell">
+        <div class="proj-list" id="projList"></div>
+        <div class="proj-stage" id="projStage"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. STUDIO HUD CONTROLS (Theme + Motion)
+    // =========================================================================
+    const themeBtn = document.getElementById('themeToggleBtn');
+    const motionBtn = document.getElementById('motionToggleBtn');
+
+    themeBtn.addEventListener('click', () => {
+      const isLight = document.body.classList.toggle('light-theme');
+      themeBtn.textContent = isLight ? '🌙 Dark Mode' : '☀ Light Mode';
+    });
+
+    motionBtn.addEventListener('click', () => {
+      const reduced = document.body.classList.toggle('reduced-motion');
+      motionBtn.textContent = reduced ? 'Motion: REDUCED' : 'Motion: ON';
+    });
+
+    // =========================================================================
+    // 2. SHARED-ELEMENT SLIDING PILL NAV & KINETIC TEXT REPLAY
+    // =========================================================================
+    const navWrap = document.getElementById('slidingNav');
+    const navIndicator = document.getElementById('slidingIndicator');
+    const navButtons = Array.from(navWrap.querySelectorAll('.sliding-nav-btn'));
+
+    function movePillTo(btn) {
+      const wrapRect = navWrap.getBoundingClientRect();
+      const btnRect = btn.getBoundingClientRect();
+      navIndicator.style.width = btnRect.width + 'px';
+      navIndicator.style.transform = `translateX(${btnRect.left - wrapRect.left - 5}px)`;
+    }
+
+    navButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        navButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        movePillTo(btn);
+      });
+    });
+    window.addEventListener('load', () => {
+      const active = navWrap.querySelector('.sliding-nav-btn.active');
+      if (active) movePillTo(active);
+    });
+    window.addEventListener('resize', () => {
+      const active = navWrap.querySelector('.sliding-nav-btn.active');
+      if (active) movePillTo(active);
+    });
+
+    const kineticWords = Array.from(document.querySelectorAll('.kinetic-word'));
+    function playKineticText() {
+      if (document.body.classList.contains('reduced-motion')) return;
+      kineticWords.forEach((w) => w.classList.add('is-hidden'));
+      kineticWords.forEach((w, i) => {
+        setTimeout(() => w.classList.remove('is-hidden'), 60 + i * 95);
+      });
+    }
+    document.getElementById('replayKineticBtn').addEventListener('click', playKineticText);
+
+    // =========================================================================
+    // 3. MAGNETIC CTA & POINTER SPOTLIGHT / 3D TILT CARDS
+    // =========================================================================
+    const magBtn = document.getElementById('magneticCta');
+    magBtn.addEventListener('mousemove', (e) => {
+      if (document.body.classList.contains('reduced-motion')) return;
+      const r = magBtn.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) * 0.24;
+      const dy = (e.clientY - (r.top + r.height / 2)) * 0.24;
+      magBtn.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+    });
+    magBtn.addEventListener('mouseleave', () => {
+      magBtn.style.transform = 'translate3d(0, 0, 0)';
+    });
+
+    document.querySelectorAll('.tilt-card').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        if (document.body.classList.contains('reduced-motion')) return;
+        const r = card.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const y = e.clientY - r.top;
+        card.style.setProperty('--mx', `${x}px`);
+        card.style.setProperty('--my', `${y}px`);
+        const rx = ((y / r.height) - 0.5) * -6;
+        const ry = ((x / r.width) - 0.5) * 6;
+        card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-3px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0)';
+      });
+    });
+
+    // =========================================================================
+    // 4. LIVE PIPELINE & REQUEST SIMULATOR
+    // =========================================================================
+    const simButtons = Array.from(document.querySelectorAll('[data-sim]'));
+    const traceConsole = document.getElementById('traceConsole');
+    const packetLayer = document.getElementById('packetLayer');
+    const simStateLabel = document.getElementById('simStateLabel');
+    const kpiLatency = document.getElementById('kpiLatency');
+    const kpiDupes = document.getElementById('kpiDupes');
+    const kpiQueue = document.getElementById('kpiQueue');
+    const kpiStatus = document.getElementById('kpiStatus');
+
+    const edges = ['edge-1', 'edge-2', 'edge-3', 'edge-4'].map((id) => document.getElementById(id));
+    const nodes = {
+      gw: document.getElementById('node-gw'),
+      api: document.getElementById('node-api'),
+      guard: document.getElementById('node-guard'),
+      pg: document.getElementById('node-pg'),
+      os: document.getElementById('node-os'),
+    };
+
+    function clearSimVisuals() {
+      edges.forEach((e) => e.classList.remove('is-active'));
+      Object.values(nodes).forEach((n) => {
+        n.classList.remove('is-hit', 'is-guard');
+      });
+      packetLayer.innerHTML = '';
+    }
+
+    function logTrace(text, cls = '') {
+      const div = document.createElement('div');
+      div.className = `trace-line ${cls}`;
+      div.textContent = text;
+      traceConsole.appendChild(div);
+      traceConsole.scrollTop = traceConsole.scrollHeight;
+    }
+
+    function spawnPacket(points, color, durationMs, onDone) {
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('r', '6');
+      circle.setAttribute('fill', color);
+      circle.setAttribute('stroke', '#FFFFFF');
+      circle.setAttribute('stroke-width', '1.5');
+      packetLayer.appendChild(circle);
+
+      if (document.body.classList.contains('reduced-motion')) {
+        const last = points[points.length - 1];
+        circle.setAttribute('cx', last[0]);
+        circle.setAttribute('cy', last[1]);
+        if (onDone) onDone();
+        return;
+      }
+
+      const start = performance.now();
+      function frame(now) {
+        const t = Math.min(1, (now - start) / durationMs);
+        const segCount = points.length - 1;
+        const scaled = t * segCount;
+        const idx = Math.min(segCount - 1, Math.floor(scaled));
+        const localT = scaled - idx;
+        const [x1, y1] = points[idx];
+        const [x2, y2] = points[idx + 1];
+        circle.setAttribute('cx', x1 + (x2 - x1) * localT);
+        circle.setAttribute('cy', y1 + (y2 - y1) * localT);
+        if (t < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          circle.remove();
+          if (onDone) onDone();
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function runSimulation(mode) {
+      clearSimVisuals();
+      traceConsole.innerHTML = '';
+      simButtons.forEach((b) => b.classList.toggle('active', b.dataset.sim === mode));
+
+      if (mode === 'normal') {
+        simStateLabel.textContent = 'RUNNING • NORMAL PATH';
+        kpiLatency.textContent = '38ms';
+        kpiDupes.textContent = '0';
+        kpiQueue.textContent = '0';
+        kpiStatus.textContent = '200 OK';
+        edges.forEach((e) => e.classList.add('is-active'));
+        logTrace('[00ms] -> POST /api/v1/events via API Gateway (TLS 1.3)', 'trace-accent');
+        nodes.gw.classList.add('is-hit');
+        spawnPacket([[75, 110], [275, 110], [485, 110], [720, 65]], '#FF6B00', 1100, () => {
+          nodes.pg.classList.add('is-hit');
+          logTrace('[24ms] -> PostgreSQL ACID commit complete', 'trace-ok');
+        });
+        setTimeout(() => {
+          nodes.api.classList.add('is-hit');
+          logTrace('[11ms] -> FastAPI Pydantic validation + Auth0 RBAC passed');
+        }, 320);
+        setTimeout(() => {
+          nodes.guard.classList.add('is-hit');
+          logTrace('[18ms] -> Idempotency-Key registered; dispatching index sync');
+          spawnPacket([[485, 110], [720, 160]], '#38BDF8', 550, () => {
+            nodes.os.classList.add('is-hit');
+            logTrace('[38ms] -> OpenSearch document indexed. Response: 200 OK', 'trace-ok');
+            simStateLabel.textContent = 'COMPLETE • 200 OK (38ms)';
+          });
+        }, 620);
+      } else if (mode === 'duplicate') {
+        simStateLabel.textContent = 'RUNNING • DUPLICATE WEBHOOK GUARD';
+        kpiLatency.textContent = '14ms';
+        kpiDupes.textContent = '0';
+        kpiQueue.textContent = '0';
+        kpiStatus.textContent = '200 REPLAY';
+        ['edge-1', 'edge-2'].forEach((id) => document.getElementById(id).classList.add('is-active'));
+        logTrace('[00ms] -> Burst: 2 identical events (evt_9481) arrived concurrently', 'trace-warn');
+        nodes.gw.classList.add('is-hit');
+        nodes.api.classList.add('is-hit');
+        spawnPacket([[75, 110], [275, 110], [485, 110]], '#FF6B00', 700, () => {
+          nodes.guard.classList.add('is-guard');
+          logTrace('[09ms] -> Packet #1 acquired unique (source_id, evt_9481) lock', 'trace-ok');
+        });
+        setTimeout(() => {
+          spawnPacket([[75, 110], [275, 110], [485, 110]], '#FBBF24', 700, () => {
+            logTrace('[14ms] -> Packet #2 blocked by ON CONFLICT DO NOTHING -> replaying cached 200 OK (0 duplicate writes)', 'trace-ok');
+            simStateLabel.textContent = 'GUARDED • 0 DUPLICATE WRITES';
+          });
+        }, 220);
+      } else if (mode === 'burst') {
+        simStateLabel.textContent = 'RUNNING • 800+ USER BURST';
+        kpiLatency.textContent = '<48ms';
+        kpiDupes.textContent = '0';
+        kpiQueue.textContent = '800+';
+        kpiStatus.textContent = '202 ACK';
+        edges.forEach((e) => e.classList.add('is-active'));
+        logTrace('[00ms] -> Locust load spike: 800+ concurrent match submissions', 'trace-warn');
+        nodes.gw.classList.add('is-hit');
+        nodes.api.classList.add('is-hit');
+        for (let i = 0; i < 6; i++) {
+          setTimeout(() => {
+            spawnPacket([[75, 110], [275, 110], [485, 110]], i % 2 === 0 ? '#FF6B00' : '#38BDF8', 550, () => {
+              nodes.guard.classList.add('is-guard');
+            });
+          }, i * 110);
+        }
+        setTimeout(() => {
+          logTrace('[31ms] -> FastAPI offloaded ranking recalculations to async worker queue (API ACK <48ms)', 'trace-ok');
+          spawnPacket([[485, 110], [720, 65]], '#10B981', 650, () => nodes.pg.classList.add('is-hit'));
+          spawnPacket([[485, 110], [720, 160]], '#38BDF8', 750, () => {
+            nodes.os.classList.add('is-hit');
+            logTrace('[94ms] -> Background workers drained queue; leaderboards & search updated', 'trace-ok');
+            simStateLabel.textContent = 'STABLE • 800+ USERS SUSTAINED';
+          });
+        }, 720);
+      }
+    }
+
+    simButtons.forEach((btn) => btn.addEventListener('click', () => runSimulation(btn.dataset.sim)));
+    runSimulation('normal');
+
+    // =========================================================================
+    // 5. BACKEND WORKBENCH (OpenSearch / CDC / Health)
+    // =========================================================================
+    document.querySelectorAll('.wb-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.wb-tab').forEach((t) => t.classList.remove('active'));
+        document.querySelectorAll('.wb-panel').forEach((p) => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(`wb-${tab.dataset.wb}`).classList.add('active');
+      });
+    });
+
+    // OpenSearch Query Builder
+    let osLevel = 'master';
+    const osClauses = new Set(['fuzzy', 'audit']);
+    const osCodeOutput = document.getElementById('osCodeOutput');
+
+    function renderOsQuery() {
+      const must = [];
+      if (osClauses.has('fuzzy')) {
+        must.push(`      {"multi_match": {"query": "steel flange", "fields": ["name^3", "sku", "attributes.*"], "fuzziness": "AUTO"}}`);
+      }
+      const filter = [`      {"term": {"hierarchy_level": "${osLevel}"}}`];
+      if (osClauses.has('audit')) {
+        filter.push(`      {"term": {"audit_status": "active"}}`);
+      }
+      const aggs = osClauses.has('facets')
+        ? `,\n  "aggs": {\n    "by_category": {"terms": {"field": "category.keyword"}}\n  }`
+        : '';
+
+      osCodeOutput.textContent = `# Reusable Python OpenSearch Query Builder\nquery = {\n  "query": {\n    "bool": {\n      "must": [\n${must.join(',\n') || '      {"match_all": {}}'}\n      ],\n      "filter": [\n${filter.join(',\n')}\n      ]\n    }\n  }${aggs}\n}`;
+    }
+
+    document.querySelectorAll('#osLevelPills .toggle-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#osLevelPills .toggle-pill').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        osLevel = btn.dataset.val;
+        renderOsQuery();
+      });
+    });
+
+    document.querySelectorAll('#osClausePills .toggle-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const c = btn.dataset.clause;
+        if (osClauses.has(c)) osClauses.delete(c);
+        else osClauses.add(c);
+        btn.classList.toggle('active');
+        renderOsQuery();
+      });
+    });
+    renderOsQuery();
+
+    // CDC Stepper
+    const cdcSteps = Array.from(document.querySelectorAll('#cdcPipeline .cdc-step'));
+    document.getElementById('triggerCdcBtn').addEventListener('click', () => {
+      cdcSteps.forEach((s) => s.classList.remove('active'));
+      cdcSteps.forEach((s, idx) => {
+        setTimeout(() => s.classList.add('active'), idx * 240);
+      });
+    });
+
+    // Health Probe
+    document.getElementById('runHealthBtn').addEventListener('click', () => {
+      const out = document.getElementById('healthOutput');
+      out.textContent = 'Probing GET /api/health...';
+      setTimeout(() => {
+        out.textContent = JSON.stringify({
+          status: 'healthy',
+          timestamp: new Date().toISOString(),
+          service: 'vraj-clerk-portfolio',
+          runtime: { node: 'v22.13.1', env: 'production' },
+          database: { status: 'connected', driver: '@payloadcms/db-vercel-postgres', latencyMs: 14 },
+          memory: { heapUsedMb: 44.8, rssMb: 106.2 },
+          latencyMs: 15,
+        }, null, 2);
+      }, 280);
+    });
+
+    // =========================================================================
+    // 6. INTERACTIVE FLAGSHIP PROJECT EXPLORER
+    // =========================================================================
+    const PROJECTS = [
+      {
+        title: 'Enterprise Master-Child Material Architecture',
+        type: 'Professional • Techlusion',
+        summary: 'Migrated monolithic legacy material models to a hierarchical Master-Child schema with DynamoDB Streams audit tracking and OpenSearch sub-second indexing.',
+        metrics: ['4 Teams', 'CDC Sync', '<100ms Search'],
+        decision: 'DynamoDB Streams Change Data Capture vs Dual Writes — guaranteed zero dropped sync events during network partitions.',
+        tags: ['Python', 'OpenSearch', 'DynamoDB Streams', 'AWS Lambda', 'Auth0 RBAC'],
+      },
+      {
+        title: 'Competitive Pickleball Matchmaking & Scoring Platform',
+        type: 'Personal • High Concurrency',
+        summary: 'Real-time matchmaking and rating engine load-tested to 800+ concurrent players with async worker queue offloading and geospatial leaderboards.',
+        metrics: ['800+ Users', '<100ms Latency', '65% p99 Drop'],
+        decision: 'Async Queue Offloading vs In-line Leaderboard Recalculation — kept API response times under 50ms under tournament bursts.',
+        tags: ['Python', 'FastAPI', 'PostgreSQL', 'Locust', 'Async Workers'],
+      },
+      {
+        title: 'Autonomous Portfolio & Headless CMS Monolith',
+        type: 'Personal • Systems Architecture',
+        summary: 'Unified Next.js 16 + Payload CMS 3 monolith with Buffer GraphQL LinkedIn ingestion, 4-tier caching, and ₹0/month serverless infrastructure.',
+        metrics: ['₹0/mo Cost', '4-Tier Cache', '71 Tests'],
+        decision: 'Embedded Payload Local API vs Separate CMS Microservice — eliminated inter-service HTTP serialization overhead.',
+        tags: ['Next.js', 'TypeScript', 'Payload CMS 3', 'PostgreSQL', 'GraphQL'],
+      },
+      {
+        title: 'Lixor: Bottle & Liquid Level Detection',
+        type: 'Experiment • Deep Learning',
+        summary: 'Semantic segmentation pipeline using U-Net with a ResNet34 encoder backbone to measure industrial liquid fill levels across translucent containers.',
+        metrics: ['U-Net', 'ResNet34', 'Dice + CE Loss'],
+        decision: 'Combined Cross-Entropy + Dice Loss vs Binary Cross-Entropy — sharpened boundary segmentation under class imbalance.',
+        tags: ['Python', 'PyTorch', 'U-Net', 'ResNet34', 'Computer Vision'],
+      },
+    ];
+
+    const projList = document.getElementById('projList');
+    const projStage = document.getElementById('projStage');
+
+    function renderProject(idx) {
+      const p = PROJECTS[idx];
+      Array.from(projList.children).forEach((el, i) => el.classList.toggle('active', i === idx));
+      projStage.innerHTML = `
+        <div class="proj-stage-anim">
+          <span class="eyebrow">${p.type}</span>
+          <h3 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 10px;">${p.title}</h3>
+          <p style="color: var(--muted-fg); font-size: 14px;">${p.summary}</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px;">
+            ${p.metrics.map((m) => `<span class="tag" style="color: var(--accent); font-weight: 700; border-color: rgba(var(--accent-rgb), 0.35);">${m}</span>`).join('')}
+          </div>
+          <div class="adr-box" style="margin-top: 18px;">
+            <span class="eyebrow" style="margin-bottom: 4px;">Key Architectural Decision</span>
+            <p style="font-size: 13px; color: var(--fg);">${p.decision}</p>
+          </div>
+          <div class="tag-row">
+            ${p.tags.map((t) => `<span class="tag">${t}</span>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    PROJECTS.forEach((p, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'proj-item' + (idx === 0 ? ' active' : '');
+      btn.innerHTML = `
+        <div class="mono" style="font-size: 10px; color: var(--accent); font-weight: 700; text-transform: uppercase;">0${idx + 1} • ${p.type.split('•')[0].trim()}</div>
+        <div style="font-size: 14px; font-weight: 700; margin-top: 4px;">${p.title}</div>
+      `;
+      btn.addEventListener('click', () => renderProject(idx));
+      projList.appendChild(btn);
+    });
+    renderProject(0);
+  </script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { SpotlightCard } from "@/components/SpotlightCard";
 import type { Category, Post, Tag } from "@/payload-types";
 import { calculateReadingTime, formatReadingTime } from "@/utilities/readingTime";
 
@@ -84,7 +85,11 @@ export function PostCard({ post, index, compact = false }: PostCardProps) {
 
   // Standard Card Mode
   return (
-    <article className="group relative flex flex-col justify-between h-full w-full rounded-3xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#131720]/90 p-5 sm:p-7 lg:p-8 shadow-xs backdrop-blur-xl transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-accent/10 hover:border-accent/60 dark:hover:border-accent/40 overflow-hidden">
+    <SpotlightCard
+      as="article"
+      tiltMaxDeg={2.5}
+      className="group relative flex flex-col justify-between h-full w-full rounded-3xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#131720]/90 p-5 sm:p-7 lg:p-8 shadow-xs backdrop-blur-xl transition-all duration-300 ease-out hover:shadow-2xl hover:shadow-accent/10 hover:border-accent/60 dark:hover:border-accent/40 overflow-hidden"
+    >
       {/* Background Radial Glow */}
       <div
         aria-hidden="true"
@@ -208,6 +213,6 @@ export function PostCard({ post, index, compact = false }: PostCardProps) {
           </span>
         </Link>
       </div>
-    </article>
+    </SpotlightCard>
   );
 }

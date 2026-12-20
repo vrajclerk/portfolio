@@ -257,6 +257,45 @@ export const Projects: CollectionConfig = {
       },
     },
     {
+      name: "metrics",
+      type: "array",
+      label: "Verified Performance & Impact Metrics",
+      labels: {
+        singular: "Metric",
+        plural: "Metrics",
+      },
+      admin: {
+        description: "Optional factual engineering metrics for this project showcase.",
+      },
+      fields: [
+        {
+          name: "value",
+          type: "text",
+          required: true,
+          label: "Metric Value (e.g. 800+, < 100ms)",
+        },
+        {
+          name: "label",
+          type: "text",
+          required: true,
+          label: "Metric Label",
+        },
+        {
+          name: "context",
+          type: "text",
+          label: "Measurement Context",
+        },
+      ],
+    },
+    {
+      name: "architectureDiagram",
+      type: "json",
+      label: "Custom Architecture Topology Spec (JSON)",
+      admin: {
+        description: "Optional JSON topology spec ({ title, nodes: [...], flows: [...] }) rendered on the case study page.",
+      },
+    },
+    {
       name: "seo",
       type: "group",
       label: "SEO Overrides",

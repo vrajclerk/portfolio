@@ -78,5 +78,40 @@ export const SiteSettings: GlobalConfig = {
         description: "Optional public email address displayed on the site.",
       },
     },
+    {
+      name: "focusAreas",
+      type: "array",
+      label: "Engineering Focus Areas (Footer)",
+      labels: {
+        singular: "Focus Area",
+        plural: "Focus Areas",
+      },
+      fields: [
+        {
+          name: "label",
+          type: "text",
+          required: true,
+          label: "Focus Area Label",
+        },
+      ],
+    },
+    {
+      name: "seoConfig",
+      type: "group",
+      label: "Global SEO Configuration",
+      fields: [
+        {
+          name: "titleTemplate",
+          type: "text",
+          label: "Title Template",
+          defaultValue: "%s | Vraj Clerk",
+        },
+        {
+          name: "keywords",
+          type: "text",
+          label: "Meta Keywords (comma-separated)",
+        },
+      ],
+    },
   ],
 };

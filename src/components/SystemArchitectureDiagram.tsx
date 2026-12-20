@@ -4,7 +4,7 @@ import React, { useState } from "react";
 
 type TopologyView = "pipeline" | "idempotency" | "failure";
 
-interface NodeDetail {
+export interface ArchitectureNodeDetail {
   id: string;
   label: string;
   role: string;
@@ -13,7 +13,16 @@ interface NodeDetail {
   description: string;
 }
 
-const PIPELINE_NODES: NodeDetail[] = [
+export interface ArchitectureSpec {
+  title?: string;
+  nodes?: ArchitectureNodeDetail[];
+}
+
+interface SystemArchitectureDiagramProps {
+  spec?: unknown;
+}
+
+const PIPELINE_NODES: ArchitectureNodeDetail[] = [
   {
     id: "ingress",
     label: "1. Edge / API Ingress",
@@ -71,11 +80,39 @@ const FAILURE_STEPS = [
   { step: "DLQ Route", name: "Dead-Letter Quarantine", status: "Status: QUARANTINED", action: "Preserves payload for inspection without blocking pipeline" },
 ];
 
-export function SystemArchitectureDiagram() {
-  const [activeView, setActiveView] = useState<TopologyView>("pipeline");
-  const [activeNode, setActiveNode] = useState<string>("ingress");
+function parseArchitectureSpec(raw: unknown): ArchitectureSpec | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const candidate = raw as Record<string, unknown>;
+  if (!Array.isArray(candidate.nodes) || candidate.nodes.length === 0) return null;
 
-  const selectedNodeData = PIPELINE_NODES.find((n) => n.id === activeNode) || PIPELINE_NODES[0];
+  const validNodes: ArchitectureNodeDetail[] = candidate.nodes
+    .filter((n): n is Record<string, unknown> => Boolean(n && typeof n === "object"))
+    .map((n, idx) => ({
+      id: typeof n.id === "string" && n.id ? n.id : `node-${idx + 1}`,
+      label: typeof n.label === "string" ? n.label : `Node ${idx + 1}`,
+      role: typeof n.role === "string" ? n.role : "Component",
+      badge: typeof n.badge === "string" ? n.badge : "Service",
+      tech: typeof n.tech === "string" ? n.tech : "Production",
+      description: typeof n.description === "string" ? n.description : "",
+    }));
+
+  if (validNodes.length === 0) return null;
+
+  return {
+    title: typeof candidate.title === "string" ? candidate.title : undefined,
+    nodes: validNodes,
+  };
+}
+
+export function SystemArchitectureDiagram({ spec }: SystemArchitectureDiagramProps) {
+  const customSpec = parseArchitectureSpec(spec);
+  const nodes = customSpec?.nodes || PIPELINE_NODES;
+  const diagramTitle = customSpec?.title || "Distributed Execution Architecture";
+
+  const [activeView, setActiveView] = useState<TopologyView>("pipeline");
+  const [activeNode, setActiveNode] = useState<string>(nodes[0]?.id || "ingress");
+
+  const selectedNodeData = nodes.find((n) => n.id === activeNode) || nodes[0];
 
   return (
     <div className="rounded-3xl border border-border/80 bg-card/90 dark:bg-[#12161D]/90 p-5 sm:p-7 shadow-xl backdrop-blur-xl transition-all duration-300">
@@ -87,7 +124,7 @@ export function SystemArchitectureDiagram() {
             <span>Interactive System Topology</span>
           </div>
           <h3 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
-            Distributed Execution Architecture
+            {diagramTitle}
           </h3>
         </div>
 
@@ -132,9 +169,13 @@ export function SystemArchitectureDiagram() {
       {/* VIEW 1: DATA PIPELINE (Interactive Nodes) */}
       {activeView === "pipeline" && (
         <div className="space-y-4 sm:space-y-6">
-          <div className="flex sm:grid sm:grid-cols-5 gap-2.5 overflow-x-auto pb-2 sm:pb-0 scrollbar-none [mask-image:linear-gradient(to_right,black_90%,transparent_100%)] sm:[mask-image:none]">
-            {PIPELINE_NODES.map((node, idx) => {
-              const isSelected = activeNode === node.id;
+          <div
+            className={`flex sm:grid gap-2.5 overflow-x-auto pb-2 sm:pb-0 scrollbar-none [mask-image:linear-gradient(to_right,black_90%,transparent_100%)] sm:[mask-image:none] ${
+              nodes.length === 4 ? "sm:grid-cols-4" : nodes.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-5"
+            }`}
+          >
+            {nodes.map((node, idx) => {
+              const isSelected = selectedNodeData.id === node.id;
               return (
                 <button
                   key={node.id}

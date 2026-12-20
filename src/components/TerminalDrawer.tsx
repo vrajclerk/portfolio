@@ -9,7 +9,46 @@ interface CommandLog {
   content: string | React.ReactNode;
 }
 
-export function TerminalDrawer() {
+interface TerminalProjectSummary {
+  title: string;
+  slug: string;
+  projectType?: string;
+  role?: string | null;
+}
+
+interface TerminalSkillGroup {
+  category: string;
+  items: Array<{ name: string }>;
+}
+
+interface TerminalExperienceSummary {
+  role: string;
+  organization: string;
+  period?: string | null;
+  summary?: string | null;
+}
+
+export interface TerminalDrawerProps {
+  headline?: string | null;
+  email?: string | null;
+  githubUrl?: string;
+  linkedinUrl?: string;
+  projects?: TerminalProjectSummary[];
+  skills?: TerminalSkillGroup[];
+  experiences?: TerminalExperienceSummary[];
+  resumeUrl?: string;
+}
+
+export function TerminalDrawer({
+  headline = "Python & Backend Systems Engineer specializing in FastAPI, PostgreSQL, AWS, and OpenSearch.",
+  email = "vrajclerk04@gmail.com",
+  githubUrl = "https://github.com/vrajclerk",
+  linkedinUrl = "https://linkedin.com/in/vraj-clerk",
+  projects = [],
+  skills = [],
+  experiences = [],
+  resumeUrl = "/media/VRAJ_Python_Developer.pdf",
+}: TerminalDrawerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isMaximized, setIsMaximized] = useState(false);
   const [inputVal, setInputVal] = useState("");
@@ -172,12 +211,14 @@ export function TerminalDrawer() {
             <div className="space-y-1.5 py-1 text-xs">
               <div className="font-semibold text-accent">Available Commands:</div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 font-mono text-[11px]">
+                <div><span className="text-accent font-bold">about</span> - Engineering background</div>
                 <div><span className="text-accent font-bold">whoami</span> - Developer profile &amp; summary</div>
                 <div><span className="text-accent font-bold">skills</span> - Core technologies &amp; architecture</div>
                 <div><span className="text-accent font-bold">projects</span> - View case studies</div>
                 <div><span className="text-accent font-bold">health</span> - Live server telemetry &amp; latency</div>
                 <div><span className="text-accent font-bold">experience</span> - Work history &amp; contributions</div>
                 <div><span className="text-accent font-bold">contact</span> - Email &amp; social profiles</div>
+                <div><span className="text-accent font-bold">resume</span> - Resume PDF &amp; CV page</div>
                 <div><span className="text-accent font-bold">theme</span> - Toggle light/dark mode</div>
                 <div><span className="text-accent font-bold">clear</span> - Clear terminal logs</div>
                 <div><span className="text-accent font-bold">exit</span> - Minimize terminal drawer</div>
@@ -187,6 +228,7 @@ export function TerminalDrawer() {
         };
         break;
 
+      case "about":
       case "whoami":
         responseLog = {
           id: `${logId}-out`,
@@ -194,11 +236,16 @@ export function TerminalDrawer() {
           content: (
             <div className="text-xs space-y-1">
               <div className="font-bold text-foreground">Vraj Clerk</div>
-              <div className="text-muted-foreground">
-                Software Developer specializing in Python, FastAPI, PostgreSQL, AWS, and clean distributed architectures.
-              </div>
-              <div className="text-[11px] text-accent">
-                Current Role: Junior Software Developer at Techlusion
+              <div className="text-muted-foreground">{headline}</div>
+              {experiences[0] && (
+                <div className="text-[11px] text-accent">
+                  Current Role: {experiences[0].role} at {experiences[0].organization}
+                </div>
+              )}
+              <div className="pt-1">
+                <Link href="/about" className="text-accent hover:underline text-[11px]">
+                  Open /about profile →
+                </Link>
               </div>
             </div>
           ),
@@ -211,11 +258,20 @@ export function TerminalDrawer() {
           type: "output",
           content: (
             <div className="text-xs space-y-1 font-mono">
-              <div><strong className="text-accent">Languages:</strong> Python, TypeScript, SQL, JavaScript (ES6+)</div>
-              <div><strong className="text-accent">Backend:</strong> FastAPI, RESTful APIs, Pydantic, OOP Packages</div>
-              <div><strong className="text-accent">Cloud &amp; DevOps:</strong> AWS (Lambda, DynamoDB, S3, API Gateway, EC2, ECR), Docker</div>
-              <div><strong className="text-accent">Databases:</strong> PostgreSQL, OpenSearch, DynamoDB Streams, MySQL</div>
-              <div><strong className="text-accent">Architectures:</strong> Master-Child Catalog, RBAC (Auth0), Idempotency Queues</div>
+              {skills.length > 0 ? (
+                skills.map((group) => (
+                  <div key={group.category}>
+                    <strong className="text-accent">{group.category}:</strong>{" "}
+                    {group.items.map((item) => item.name).join(", ")}
+                  </div>
+                ))
+              ) : (
+                <>
+                  <div><strong className="text-accent">Languages:</strong> Python, TypeScript, SQL, JavaScript</div>
+                  <div><strong className="text-accent">Backend:</strong> FastAPI, RESTful APIs, OpenSearch</div>
+                  <div><strong className="text-accent">Cloud:</strong> AWS (Lambda, DynamoDB, S3, API Gateway), Docker</div>
+                </>
+              )}
             </div>
           ),
         };
@@ -230,10 +286,19 @@ export function TerminalDrawer() {
             <div className="text-xs space-y-1.5 font-mono">
               <div className="font-semibold text-accent">Published Engineering Case Studies:</div>
               <ul className="space-y-1 text-[11px] text-muted-foreground">
-                <li>• <strong className="text-foreground">Pickleball Matchmaking &amp; Scoring Platform</strong> (FastAPI, WebSockets, Worker Queues)</li>
-                <li>• <strong className="text-foreground">Enterprise Material Management Architecture</strong> (DynamoDB Streams, OpenSearch)</li>
-                <li>• <strong className="text-foreground">LiquorScan Liquid Level Detection</strong> (Computer Vision, U-Net, ResNet34)</li>
-                <li>• <strong className="text-foreground">High-Throughput Webhook Processing Pipeline</strong> (Partitioned PostgreSQL, Idempotency)</li>
+                {projects.length > 0 ? (
+                  projects.map((p) => (
+                    <li key={p.slug}>
+                      •{" "}
+                      <Link href={`/projects/${p.slug}`} className="font-bold text-foreground hover:text-accent hover:underline">
+                        {p.title}
+                      </Link>
+                      {p.role ? ` (${p.role})` : ""}
+                    </li>
+                  ))
+                ) : (
+                  <li>• View live case studies on /projects</li>
+                )}
               </ul>
               <div className="pt-1">
                 <Link href="/projects" className="text-accent hover:underline text-[11px]">
@@ -250,14 +315,22 @@ export function TerminalDrawer() {
           id: `${logId}-out`,
           type: "output",
           content: (
-            <div className="text-xs space-y-1">
-              <div className="font-semibold text-foreground">
-                Techlusion • Software Developer Intern → Junior Software Developer
-              </div>
-              <div className="text-muted-foreground text-[11px]">Dec 2024 – Present (Surat / Ahmedabad, IN)</div>
-              <p className="text-xs text-muted-foreground leading-relaxed pt-1">
-                Built internal Python OpenSearch packages, architected hierarchical Master-Child catalog models, managed AWS infrastructure, and integrated Auth0 RBAC patterns across services.
-              </p>
+            <div className="text-xs space-y-2">
+              {experiences.length > 0 ? (
+                experiences.map((exp, idx) => (
+                  <div key={idx}>
+                    <div className="font-semibold text-foreground">
+                      {exp.organization} • {exp.role}
+                    </div>
+                    {exp.period && <div className="text-muted-foreground text-[11px]">{exp.period}</div>}
+                    {exp.summary && (
+                      <p className="text-xs text-muted-foreground leading-relaxed pt-1">{exp.summary}</p>
+                    )}
+                  </div>
+                ))
+              ) : (
+                <div className="text-muted-foreground">See /about for full engineering timeline.</div>
+              )}
             </div>
           ),
         };
@@ -269,13 +342,38 @@ export function TerminalDrawer() {
           type: "output",
           content: (
             <div className="text-xs space-y-1 font-mono">
-              <div><strong className="text-accent">Email:</strong> vrajclerk04@gmail.com</div>
-              <div><strong className="text-accent">GitHub:</strong> github.com/vrajclerk</div>
-              <div><strong className="text-accent">LinkedIn:</strong> linkedin.com/in/vrajclerk</div>
+              <div><strong className="text-accent">Email:</strong> {email}</div>
+              <div><strong className="text-accent">GitHub:</strong> {githubUrl.replace(/^https?:\/\//, "")}</div>
+              <div><strong className="text-accent">LinkedIn:</strong> {linkedinUrl.replace(/^https?:\/\//, "")}</div>
               <div className="pt-1">
                 <Link href="/contact" className="text-accent hover:underline text-[11px]">
                   Open contact form →
                 </Link>
+              </div>
+            </div>
+          ),
+        };
+        break;
+
+      case "resume":
+        responseLog = {
+          id: `${logId}-out`,
+          type: "output",
+          content: (
+            <div className="text-xs space-y-1.5 font-mono">
+              <div className="text-foreground font-semibold">Curriculum Vitae</div>
+              <div className="flex flex-wrap gap-3 pt-1">
+                <Link href="/resume" className="text-accent hover:underline text-[11px]">
+                  View Interactive Resume →
+                </Link>
+                <a
+                  href={resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-accent hover:underline text-[11px]"
+                >
+                  Download PDF ↗
+                </a>
               </div>
             </div>
           ),

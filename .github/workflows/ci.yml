@@ -1,10 +1,11 @@
-name: CI
+name: CI (Manual Only — Retired Auto-Triggers)
 
+# Automatic `push` and `pull_request` triggers are retired to conserve GitHub Actions minutes.
+# Vercel handles build/deploy checks on push; run quality checks locally with:
+#   pnpm lint && pnpm typecheck && pnpm test
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
+    # Manual run only from the GitHub Actions tab when needed before releases
 
 # Cancel in-progress runs for the same branch when a new push arrives.
 concurrency:

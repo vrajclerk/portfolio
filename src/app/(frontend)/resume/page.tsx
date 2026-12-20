@@ -53,7 +53,14 @@ export default async function ResumePage() {
 
   const experience = Array.isArray(profile.experience) ? profile.experience : [];
   const skills = Array.isArray(profile.skills) ? profile.skills : [];
-  const publicEmail = siteSettings.publicEmail || "vrajclerk.dev@gmail.com";
+  const publicEmail = siteSettings.publicEmail || "vrajclerk04@gmail.com";
+  const socialLinks = profile.socialLinks || siteSettings.socialLinks || [];
+  const githubUrl =
+    socialLinks.find((l) => ("platform" in l ? l.platform : l.label).toLowerCase().includes("github"))?.url ||
+    "https://github.com/vrajclerk";
+  const linkedinUrl =
+    socialLinks.find((l) => ("platform" in l ? l.platform : l.label).toLowerCase().includes("linkedin"))?.url ||
+    "https://linkedin.com/in/vraj-clerk";
   const siteUrl = getLiveSiteUrl(siteSettings.siteUrl);
   const isLocalHost = !siteUrl || siteUrl.includes("localhost") || siteUrl.includes("127.0.0.1");
   const displayWebsite = isLocalHost
@@ -146,21 +153,21 @@ export default async function ResumePage() {
             </a>
             <span>•</span>
             <a
-              href="https://github.com/vrajclerk"
+              href={githubUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:underline"
             >
-              github.com/vrajclerk
+              {githubUrl.replace(/^https?:\/\/(www\.)?/, "")}
             </a>
             <span>•</span>
             <a
-              href="https://linkedin.com/in/vrajclerk"
+              href={linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:underline"
             >
-              linkedin.com/in/vrajclerk
+              {linkedinUrl.replace(/^https?:\/\/(www\.)?/, "")}
             </a>
           </div>
         </header>
@@ -249,14 +256,15 @@ export default async function ResumePage() {
           <div className="space-y-1 text-sm">
             <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
               <h4 className="font-bold text-foreground">
-                Bachelor of Engineering / Computer Science
+                {profile.educationSummary?.degree || "Bachelor of Engineering / Computer Science"}
               </h4>
               <span className="text-xs font-mono text-muted-foreground">
-                Verified Degree
+                {profile.educationSummary?.status || "Verified Degree"}
               </span>
             </div>
             <p className="text-xs text-muted-foreground">
-              Core coursework in Data Structures, Algorithms, Database Management Systems, and Computer Networks.
+              {profile.educationSummary?.coursework ||
+                "Core coursework in Data Structures, Algorithms, Database Management Systems, and Computer Networks."}
             </p>
           </div>
         </section>

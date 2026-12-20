@@ -1,6 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
-import { getSiteSettings } from "@/lib/cms";
+import { getProfile, getSiteSettings } from "@/lib/cms";
 import { generateBreadcrumbSchema } from "@/utilities/structuredData";
 import { getLiveSiteUrl } from "@/utilities/siteUrl";
 import { ContactForm } from "./ContactForm";
@@ -34,9 +34,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const siteSettings = await getSiteSettings();
+  const [siteSettings, profile] = await Promise.all([
+    getSiteSettings(),
+    getProfile(),
+  ]);
   const publicEmail = siteSettings.publicEmail || "vrajclerk04@gmail.com";
   const socialLinks = siteSettings.socialLinks || [];
+  const availability = profile.availability;
   const siteUrl = getLiveSiteUrl(siteSettings.siteUrl);
 
   const breadcrumbSchema = generateBreadcrumbSchema(
@@ -143,9 +147,9 @@ export default async function ContactPage() {
                   <span className="h-1.5 w-1.5 rounded-full bg-accent" />
                   Professional Status
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 border border-accent/30 px-2 py-0.5 text-[10px] font-mono font-bold text-accent">
+                <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 border border-accent/30 px-2 py-0.5 text-[10px] font-mono font-bold text-accent uppercase">
                   <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                  EMPLOYED
+                  {availability?.statusLabel || "Active"}
                 </span>
               </div>
 
@@ -153,35 +157,35 @@ export default async function ContactPage() {
                 <div className="flex items-start justify-between gap-3 py-2 border-b border-border/60">
                   <span className="text-muted-foreground shrink-0">Specialization</span>
                   <span className="font-semibold text-foreground text-right">
-                    Full-Stack / Backend Systems
+                    Python &amp; Backend Systems
                   </span>
                 </div>
 
                 <div className="flex items-start justify-between gap-3 py-2 border-b border-border/60">
                   <span className="text-muted-foreground shrink-0">Notice Period</span>
                   <span className="font-semibold text-foreground text-right">
-                    2 Months (Standard)
+                    {availability?.noticePeriod || "2 Months"}
                   </span>
                 </div>
 
                 <div className="flex items-start justify-between gap-3 py-2 border-b border-border/60">
                   <span className="text-muted-foreground shrink-0">Work Location</span>
                   <span className="font-semibold text-foreground text-right">
-                    Remote / Hybrid / Relocation
+                    {availability?.workMode || "Remote / Hybrid / Relocation"}
                   </span>
                 </div>
 
                 <div className="flex items-start justify-between gap-3 py-2 border-b border-border/60">
                   <span className="text-muted-foreground shrink-0">Current Base</span>
                   <span className="font-semibold text-foreground text-right">
-                    Surat, Gujarat, India
+                    {availability?.baseLocation || "Ahmedabad / Surat, Gujarat, India"}
                   </span>
                 </div>
 
                 <div className="flex items-start justify-between gap-3 pt-2">
                   <span className="text-muted-foreground shrink-0">Response SLA</span>
                   <span className="font-semibold text-accent text-right">
-                    &lt; 24h (Business Days)
+                    {availability?.responseSla || "< 24h (Business Days)"}
                   </span>
                 </div>
               </div>

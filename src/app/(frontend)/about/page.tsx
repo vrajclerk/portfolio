@@ -6,8 +6,11 @@ import { RichTextRenderer } from "@/components/RichTextRenderer";
 import { CtaSection } from "@/components/CtaSection";
 import { CopyEmailButton } from "@/components/CopyEmailButton";
 import { AboutLocationSection } from "@/components/AboutLocationSection";
-import { SkillCard } from "@/components/SkillCard";
 import { SkillsInteractiveGrid } from "@/components/SkillsInteractiveGrid";
+import {
+  ProfessionalJourneySection,
+  type JourneyEntryItem,
+} from "@/components/ProfessionalJourneySection";
 import { getProfile, getSiteSettings } from "@/lib/cms";
 import {
   generateBreadcrumbSchema,
@@ -69,6 +72,21 @@ export default async function AboutPage() {
     Array.isArray(profile.experience) && profile.experience.length > 0
       ? profile.experience
       : fixtureProfile.experience || [];
+  const journeyEntries: JourneyEntryItem[] =
+    Array.isArray(profile.journey) && profile.journey.length > 0
+      ? profile.journey
+      : experience.map((exp, idx) => ({
+          id: exp.id || `exp-${idx}`,
+          entryType: "work" as const,
+          title: exp.role,
+          organization: exp.organization,
+          startDate: exp.startDate,
+          endDate: exp.endDate,
+          current: exp.current,
+          summary: exp.summary,
+          displayOrder: idx + 1,
+        }));
+  const availability = profile.availability || fixtureProfile.availability;
   const skills =
     Array.isArray(profile.skills) && profile.skills.length > 0
       ? profile.skills
@@ -155,12 +173,12 @@ export default async function AboutPage() {
             <span className="text-border hidden sm:inline">•</span>
             <div className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-              <span>Status: <strong className="text-foreground">Employed (Software Developer)</strong></span>
+              <span>Status: <strong className="text-foreground">{availability?.statusLabel || "Active Software Developer"}</strong></span>
             </div>
             <span className="text-border hidden sm:inline">•</span>
             <div className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-              <span>Base: <strong className="text-foreground">Ahmedabad / Surat</strong></span>
+              <span>Base: <strong className="text-foreground">{availability?.baseLocation || "Ahmedabad / Surat"}</strong></span>
             </div>
           </div>
         </div>
@@ -385,89 +403,16 @@ export default async function AboutPage() {
         <AboutLocationSection />
 
         {/* ===================================================================
-         * CAREER PROGRESSION: WORK EXPERIENCE TIMELINE
+         * CAREER PROGRESSION: INTERACTIVE WORK & SYSTEM TIMELINE
          * =================================================================== */}
-        <section className="mb-20 sm:mb-28 pt-8 border-t border-border/80">
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-10 pb-4 border-b border-border">
-            <div>
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-accent">
-                Career History
-              </span>
-              <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl mt-1">
-                Work Experience & Engineering Roles
-              </h2>
-            </div>
-            <Link
-              href="/resume"
-              className="text-xs font-semibold text-accent hover:underline flex items-center gap-1"
-            >
-              View Full PDF Resume →
-            </Link>
-          </div>
-
-          {experience.length > 0 ? (
-            <div className="relative border-l-2 border-accent/30 dark:border-accent/40 ml-4 sm:ml-6 space-y-8 sm:space-y-10 pl-6 sm:pl-10">
-              {experience.map((entry) => {
-                const startFormatted = entry.startDate
-                  ? new Date(entry.startDate).toLocaleDateString("en-US", {
-                      month: "short",
-                      year: "numeric",
-                    })
-                  : "";
-
-                const endFormatted = entry.current
-                  ? "Present"
-                  : entry.endDate
-                  ? new Date(entry.endDate).toLocaleDateString("en-US", {
-                      month: "short",
-                      year: "numeric",
-                    })
-                  : "";
-
-                return (
-                  <div key={entry.id || entry.role} className="relative group">
-                    {/* Glowing Timeline Node */}
-                    <span className="absolute -left-[33px] sm:-left-[49px] top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-card ring-4 ring-background border-2 border-accent transition-transform duration-300 group-hover:scale-125 group-hover:bg-accent" />
-
-                    {/* Timeline Entry Card */}
-                    <div className="rounded-2xl border border-border/80 bg-card/90 dark:bg-card/60 p-4 sm:p-7 shadow-xs backdrop-blur-sm transition-all duration-300 hover:border-accent hover:shadow-md hover:-translate-y-0.5">
-                      <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 mb-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="text-base sm:text-lg font-bold text-foreground">
-                            {entry.role}
-                          </h3>
-                          {entry.current && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                              CURRENT ROLE
-                            </span>
-                          )}
-                        </div>
-                        <span className="text-xs font-mono text-muted-foreground">
-                          {startFormatted} – {endFormatted}
-                        </span>
-                      </div>
-
-                      <p className="text-xs sm:text-sm font-semibold text-accent mb-2.5">
-                        {entry.organization}
-                      </p>
-
-                      {entry.summary && (
-                        <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground">
-                          {entry.summary}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Experience entries added in Payload CMS will appear here.
-            </p>
-          )}
-        </section>
+        <div className="mb-20 sm:mb-28 pt-8 border-t border-border/80">
+          <ProfessionalJourneySection
+            entries={journeyEntries}
+            eyebrow="Career History & Systems"
+            heading="Work Experience & Engineering Journey"
+            description="Expandable timeline of production backend roles, core systems projects, and academic milestones."
+          />
+        </div>
 
         {/* ===================================================================
          * PRACTICAL SKILLS & TECHNOLOGIES MATRIX
@@ -486,7 +431,7 @@ export default async function AboutPage() {
               </p>
             </div>
 
-            <SkillsInteractiveGrid skills={skills as any} />
+            <SkillsInteractiveGrid skills={skills} />
           </section>
         )}
 
@@ -495,7 +440,16 @@ export default async function AboutPage() {
       {/* ===================================================================
        * SEAMLESS BOTTOM CTA
        * =================================================================== */}
-      <CtaSection email={publicEmail} />
+      <CtaSection
+        email={publicEmail}
+        statusLabel={availability?.statusLabel || undefined}
+        noticePeriod={availability?.noticePeriod || undefined}
+        baseLocation={availability?.baseLocation || undefined}
+        socialLinks={(siteSettings.socialLinks || []).map((l) => ({
+          label: l.label,
+          url: l.url,
+        }))}
+      />
     </div>
   );
 }

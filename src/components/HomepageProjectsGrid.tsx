@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import Link from "next/link";
 import type { Project } from "@/payload-types";
 import { ProjectCard } from "@/components/ProjectCard";
+import { FlagshipProjectExplorer } from "@/components/FlagshipProjectExplorer";
+import { ProjectPreviewModal } from "@/components/ProjectPreviewModal";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 
 interface HomepageProjectsGridProps {
@@ -15,15 +17,60 @@ export function HomepageProjectsGrid({
   projects,
   totalPublishedCount,
 }: HomepageProjectsGridProps) {
+  const [desktopView, setDesktopView] = useState<"explorer" | "grid">("explorer");
   const [showAllMobile, setShowAllMobile] = useState(false);
   const [mobileCompact, setMobileCompact] = useState(false);
+  const [previewProject, setPreviewProject] = useState<Project | null>(null);
 
   if (!projects || projects.length === 0) return null;
 
   const mobileProjects = showAllMobile ? projects : projects.slice(0, 2);
+  const [leadProject, ...restProjects] = projects;
 
   return (
     <div className="w-full">
+      {/* ===================================================================
+       * DESKTOP VIEW MODE SWITCHER (Explorer vs Spotlight Grid)
+       * =================================================================== */}
+      <div className="hidden md:flex items-center justify-between gap-4 mb-5">
+        <span className="font-mono text-[11px] text-muted-foreground">
+          {desktopView === "explorer"
+            ? `Interactive Stage • ${projects.length} featured engineering systems`
+            : `Spotlight Grid • Hover cards for pointer lighting & 3D tilt`}
+        </span>
+
+        <div
+          className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-muted/50 p-1"
+          role="group"
+          aria-label="Project showcase layout mode"
+        >
+          <button
+            type="button"
+            onClick={() => setDesktopView("explorer")}
+            aria-pressed={desktopView === "explorer"}
+            className={`rounded-full px-3.5 py-1 font-mono text-[11px] font-bold transition-all cursor-pointer ${
+              desktopView === "explorer"
+                ? "bg-card text-foreground shadow-xs border border-accent/40"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            Interactive Explorer
+          </button>
+          <button
+            type="button"
+            onClick={() => setDesktopView("grid")}
+            aria-pressed={desktopView === "grid"}
+            className={`rounded-full px-3.5 py-1 font-mono text-[11px] font-bold transition-all cursor-pointer ${
+              desktopView === "grid"
+                ? "bg-card text-foreground shadow-xs border border-accent/40"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            Spotlight Grid
+          </button>
+        </div>
+      </div>
+
       {/* ===================================================================
        * MOBILE-ONLY DENSITY TOGGLE (< md)
        * =================================================================== */}
@@ -50,6 +97,7 @@ export function HomepageProjectsGrid({
             project={project}
             index={idx}
             compact={mobileCompact}
+            onQuickPreview={setPreviewProject}
           />
         ))}
 
@@ -78,21 +126,59 @@ export function HomepageProjectsGrid({
 
       {/* ===================================================================
        * DESKTOP & TABLET VIEW (md: and above)
-       * Unchanged 3-column spatial 3D grid
+       * Flagship Interactive Explorer OR Editorial Flagship + Spotlight Grid
        * =================================================================== */}
-      <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch [perspective:1400px]">
-        {projects.map((project, idx) => (
-          <RevealOnScroll
-            key={project.id}
-            staggerIndex={idx}
-            variant="spatial-3d"
-            className="h-full"
-          >
-            <ProjectCard project={project} index={idx} />
-          </RevealOnScroll>
-        ))}
+      <div className="hidden md:block">
+        {desktopView === "explorer" ? (
+          <FlagshipProjectExplorer
+            projects={projects}
+            onQuickPreview={setPreviewProject}
+          />
+        ) : (
+          <div className="flex flex-col gap-6">
+            {leadProject && (
+              <RevealOnScroll staggerIndex={0} variant="spatial-3d">
+                <ProjectCard
+                  project={leadProject}
+                  index={0}
+                  flagship
+                  onQuickPreview={setPreviewProject}
+                />
+              </RevealOnScroll>
+            )}
+
+            {restProjects.length > 0 && (
+              <div
+                className={`grid gap-6 items-stretch ${
+                  restProjects.length === 2
+                    ? "md:grid-cols-2"
+                    : "md:grid-cols-2 lg:grid-cols-3"
+                }`}
+              >
+                {restProjects.map((project, idx) => (
+                  <RevealOnScroll
+                    key={project.id}
+                    staggerIndex={idx + 1}
+                    variant="spatial-3d"
+                    className="h-full"
+                  >
+                    <ProjectCard
+                      project={project}
+                      index={idx + 1}
+                      onQuickPreview={setPreviewProject}
+                    />
+                  </RevealOnScroll>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
+
+      <ProjectPreviewModal
+        project={previewProject}
+        onClose={() => setPreviewProject(null)}
+      />
     </div>
   );
 }
-

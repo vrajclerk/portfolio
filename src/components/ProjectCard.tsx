@@ -1,11 +1,15 @@
 import React from "react";
 import Link from "next/link";
-import type { Project, Tag } from "@/payload-types";
+import Image from "next/image";
+import { SpotlightCard } from "@/components/SpotlightCard";
+import type { Media, Project, Tag } from "@/payload-types";
 
 interface ProjectCardProps {
   project: Project;
   index?: number;
   compact?: boolean;
+  flagship?: boolean;
+  onQuickPreview?: (project: Project) => void;
 }
 
 const TYPE_CONFIG = {
@@ -39,7 +43,13 @@ const TYPE_CONFIG = {
   },
 };
 
-export function ProjectCard({ project, index, compact = false }: ProjectCardProps) {
+export function ProjectCard({
+  project,
+  index,
+  compact = false,
+  flagship = false,
+  onQuickPreview,
+}: ProjectCardProps) {
   const typeKey = (project.projectType in TYPE_CONFIG
     ? project.projectType
     : "personal") as keyof typeof TYPE_CONFIG;
@@ -50,6 +60,21 @@ export function ProjectCard({ project, index, compact = false }: ProjectCardProp
         (t): t is Tag => typeof t === "object" && t !== null && "name" in t
       ) as Tag[])
     : [];
+
+  const metrics = Array.isArray(project.metrics) ? project.metrics : [];
+  const decisionsCount = Array.isArray(project.decisions) ? project.decisions.length : 0;
+
+  const coverMedia =
+    project.coverImage &&
+    typeof project.coverImage === "object" &&
+    "url" in project.coverImage &&
+    project.coverImage.url
+      ? (project.coverImage as Media)
+      : null;
+
+  const isCoverImageUsable = Boolean(
+    coverMedia?.url && !coverMedia.url.toLowerCase().endsWith(".pdf")
+  );
 
   const displayIndex = index !== undefined ? String(index + 1).padStart(2, "0") : null;
 
@@ -105,9 +130,194 @@ export function ProjectCard({ project, index, compact = false }: ProjectCardProp
     );
   }
 
+  // Flagship Editorial Mode (Full-width lead spotlight card on desktop)
+  if (flagship && !compact) {
+    return (
+      <SpotlightCard
+        as="article"
+        tiltMaxDeg={2}
+        className="group relative grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 rounded-3xl border border-border/80 dark:border-white/10 bg-card/95 dark:bg-[#131720]/95 p-6 sm:p-8 shadow-sm backdrop-blur-xl transition-all duration-300 ease-out hover:shadow-2xl hover:shadow-accent/10 hover:border-accent/60 overflow-hidden"
+      >
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute -top-28 -right-28 h-64 w-64 rounded-full blur-3xl transition-opacity duration-500 ${typeInfo.auraBg} opacity-0 group-hover:opacity-100`}
+        />
+        <div
+          aria-hidden="true"
+          className="bg-grid-pattern pointer-events-none absolute inset-0 opacity-20 transition-opacity duration-300 group-hover:opacity-40"
+        />
+
+        {/* Left Content Column */}
+        <div className="relative z-10 lg:col-span-7 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-mono font-bold tracking-tight shadow-xs ${typeInfo.badgeBg}`}
+                >
+                  <span className={`h-1.5 w-1.5 rounded-full ${typeInfo.dotColor}`} />
+                  <span>{typeInfo.label}</span>
+                </span>
+                <span className="rounded-full bg-accent/10 border border-accent/25 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-accent">
+                  Flagship Case Study
+                </span>
+                {project.role && (
+                  <span className="text-xs font-mono text-muted-foreground">
+                    {project.role}
+                  </span>
+                )}
+              </div>
+              {displayIndex && (
+                <span className="font-mono text-xs font-bold text-muted-foreground/60 group-hover:text-accent">
+                  {displayIndex}
+                </span>
+              )}
+            </div>
+
+            <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground leading-tight transition-colors group-hover:text-accent">
+              <Link href={`/projects/${project.slug}`} className="focus:outline-hidden">
+                {project.title}
+              </Link>
+            </h3>
+
+            <p className="mt-3 text-sm sm:text-base leading-relaxed text-muted-foreground line-clamp-3">
+              {project.summary}
+            </p>
+
+            {tags.length > 0 && (
+              <div className="mt-5 flex flex-wrap gap-1.5">
+                {tags.slice(0, 6).map((tag, tIdx) => (
+                  <span
+                    key={tag.id || tag.name || tIdx}
+                    className="inline-flex items-center gap-1 rounded-lg bg-muted/70 dark:bg-muted/40 px-2.5 py-1 text-[11px] font-mono font-medium text-foreground/90 border border-border/60 dark:border-white/5"
+                  >
+                    <span className="h-1 w-1 rounded-full bg-accent/70" />
+                    <span>{tag.name}</span>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="mt-6 pt-4 border-t border-border/60 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-4">
+              <Link
+                href={`/projects/${project.slug}`}
+                className="group/btn inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2 text-xs font-bold text-accent-foreground shadow-sm transition-all hover:brightness-110"
+              >
+                <span>Read Architecture Case Study</span>
+                <span aria-hidden="true" className="transition-transform group-hover/btn:translate-x-1">→</span>
+              </Link>
+              {onQuickPreview && (
+                <button
+                  type="button"
+                  onClick={() => onQuickPreview(project)}
+                  className="text-xs font-mono font-semibold text-muted-foreground hover:text-accent transition-colors cursor-pointer"
+                >
+                  Quick Specs ↗
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2">
+              {project.repositoryUrl && (
+                <a
+                  href={project.repositoryUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-muted/40 px-3 py-1.5 text-xs font-mono text-foreground hover:border-accent hover:text-accent transition-colors"
+                  aria-label={`GitHub repository for ${project.title}`}
+                >
+                  <span>Repo</span>
+                  <span>↗</span>
+                </a>
+              )}
+              {project.liveUrl && (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-muted/40 px-3 py-1.5 text-xs font-mono text-foreground hover:border-accent hover:text-accent transition-colors"
+                  aria-label={`Live preview of ${project.title}`}
+                >
+                  <span>Live</span>
+                  <span>↗</span>
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Right Telemetry / Cover Blueprint Column */}
+        <div className="relative z-10 lg:col-span-5 flex flex-col justify-between rounded-2xl border border-border/80 dark:border-white/10 bg-muted/40 dark:bg-[#0E1013]/80 p-4 sm:p-5">
+          {isCoverImageUsable && coverMedia?.url ? (
+            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-border/60 mb-4">
+              <Image
+                src={coverMedia.url}
+                alt={coverMedia.alt || project.title}
+                fill
+                sizes="(max-width: 1024px) 100vw, 420px"
+                className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+            </div>
+          ) : (
+            <div className="rounded-xl border border-border/70 bg-card/80 dark:bg-[#161A22]/80 p-4 mb-4">
+              <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground mb-2">
+                <span className="uppercase tracking-wider font-bold text-accent">System Snapshot</span>
+                <span>{decisionsCount > 0 ? `${decisionsCount} ADRs logged` : "Production Spec"}</span>
+              </div>
+              <div className="space-y-2 font-mono text-xs">
+                <div className="flex items-center justify-between border-b border-border/50 pb-1.5">
+                  <span className="text-muted-foreground">Category</span>
+                  <span className="font-semibold text-foreground">{typeInfo.label}</span>
+                </div>
+                <div className="flex items-center justify-between border-b border-border/50 pb-1.5">
+                  <span className="text-muted-foreground">Primary Stack</span>
+                  <span className="font-semibold text-foreground truncate max-w-[180px]">
+                    {tags.slice(0, 3).map((t) => t.name).join(" • ") || "Systems"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Slug</span>
+                  <span className="text-accent truncate max-w-[180px]">/{project.slug}</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {metrics.length > 0 ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2.5 mt-auto">
+              {metrics.slice(0, 4).map((m, mIdx) => (
+                <div
+                  key={m.id || mIdx}
+                  className="rounded-xl border border-border/70 bg-card/90 dark:bg-[#161A22]/90 p-3"
+                >
+                  <div className="font-mono text-sm sm:text-base font-extrabold text-accent">
+                    {m.value}
+                  </div>
+                  <div className="text-[11px] font-semibold text-foreground leading-tight mt-0.5">
+                    {m.label}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-border/70 bg-card/70 p-3 font-mono text-xs text-muted-foreground mt-auto">
+              Includes problem constraints, architectural tradeoffs, and verified outcomes.
+            </div>
+          )}
+        </div>
+      </SpotlightCard>
+    );
+  }
+
   // Standard Card Mode
   return (
-    <article className="group relative flex flex-col justify-between h-full w-full rounded-3xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#131720]/90 p-5 sm:p-7 shadow-xs backdrop-blur-xl transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-accent/10 hover:border-accent/60 dark:hover:border-accent/40 overflow-hidden">
+    <SpotlightCard
+      as="article"
+      tiltMaxDeg={3}
+      className="group relative flex flex-col justify-between h-full w-full rounded-3xl border border-border/80 dark:border-white/10 bg-card/90 dark:bg-[#131720]/90 p-5 sm:p-7 shadow-xs backdrop-blur-xl transition-all duration-300 ease-out hover:shadow-2xl hover:shadow-accent/10 hover:border-accent/60 dark:hover:border-accent/40 overflow-hidden"
+    >
       {/* Background Radial Glow */}
       <div
         aria-hidden="true"
@@ -158,6 +368,19 @@ export function ProjectCard({ project, index, compact = false }: ProjectCardProp
           )}
         </div>
 
+        {/* Optional Cover Image Thumbnail */}
+        {isCoverImageUsable && coverMedia?.url && (
+          <div className="relative mb-4 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-border/70 bg-muted">
+            <Image
+              src={coverMedia.url}
+              alt={coverMedia.alt || project.title}
+              fill
+              sizes="(max-width: 768px) 100vw, 400px"
+              className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+          </div>
+        )}
+
         {/* Title with Interactive Micro-Arrow */}
         <h3 className="text-lg sm:text-xl lg:text-[22px] font-extrabold tracking-tight text-foreground leading-snug transition-colors duration-200 group-hover:text-accent">
           <Link
@@ -178,6 +401,21 @@ export function ProjectCard({ project, index, compact = false }: ProjectCardProp
         <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-muted-foreground line-clamp-3">
           {project.summary}
         </p>
+
+        {/* Verified Project Metrics Strip (if present) */}
+        {metrics.length > 0 && (
+          <div className="mt-3.5 grid grid-cols-2 gap-2">
+            {metrics.slice(0, 2).map((m, mIdx) => (
+              <div
+                key={m.id || mIdx}
+                className="rounded-xl border border-border/70 bg-muted/40 px-2.5 py-2"
+              >
+                <div className="font-mono text-xs font-extrabold text-accent truncate">{m.value}</div>
+                <div className="text-[10px] font-medium text-muted-foreground truncate">{m.label}</div>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Interactive Technology Chips */}
         {tags.length > 0 && (
@@ -201,20 +439,32 @@ export function ProjectCard({ project, index, compact = false }: ProjectCardProp
       </div>
 
       {/* Bottom Action Footer Shelf */}
-      <div className="relative z-10 mt-5 pt-3.5 border-t border-border/60 dark:border-white/10 flex items-center justify-between">
-        {/* Primary Case Study Link Button */}
-        <Link
-          href={`/projects/${project.slug}`}
-          className="group/btn inline-flex items-center gap-1.5 py-1 text-xs font-bold uppercase tracking-wider text-accent transition-all duration-200 hover:text-accent/80"
-        >
-          <span>Explore Case Study</span>
-          <span
-            aria-hidden="true"
-            className="transition-transform duration-300 group-hover/btn:translate-x-1.5"
+      <div className="relative z-10 mt-5 pt-3.5 border-t border-border/60 dark:border-white/10 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-3">
+          {/* Primary Case Study Link Button */}
+          <Link
+            href={`/projects/${project.slug}`}
+            className="group/btn inline-flex items-center gap-1.5 py-1 text-xs font-bold uppercase tracking-wider text-accent transition-all duration-200 hover:text-accent/80"
           >
-            →
-          </span>
-        </Link>
+            <span>Case Study</span>
+            <span
+              aria-hidden="true"
+              className="transition-transform duration-300 group-hover/btn:translate-x-1.5"
+            >
+              →
+            </span>
+          </Link>
+
+          {onQuickPreview && (
+            <button
+              type="button"
+              onClick={() => onQuickPreview(project)}
+              className="rounded-full border border-border/70 bg-muted/40 px-2.5 py-1 font-mono text-[10px] font-semibold text-muted-foreground hover:border-accent hover:text-accent transition-colors cursor-pointer"
+            >
+              Specs
+            </button>
+          )}
+        </div>
 
         {/* Secondary External Links (GitHub & Live Demo) */}
         <div className="flex items-center gap-1.5">
@@ -253,6 +503,6 @@ export function ProjectCard({ project, index, compact = false }: ProjectCardProp
           )}
         </div>
       </div>
-    </article>
+    </SpotlightCard>
   );
 }

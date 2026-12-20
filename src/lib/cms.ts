@@ -113,6 +113,95 @@ async function getSafePayloadInstance(): Promise<Payload | null> {
 }
 
 // ---------------------------------------------------------------------------
+// Backward-Compatible Defaults Merging
+// ---------------------------------------------------------------------------
+
+function withSiteSettingsDefaults(settings: SiteSetting): SiteSetting {
+  return {
+    ...fixtureSiteSettings,
+    ...settings,
+    socialLinks:
+      Array.isArray(settings.socialLinks) && settings.socialLinks.length > 0
+        ? settings.socialLinks
+        : fixtureSiteSettings.socialLinks,
+    focusAreas:
+      Array.isArray(settings.focusAreas) && settings.focusAreas.length > 0
+        ? settings.focusAreas
+        : fixtureSiteSettings.focusAreas,
+    seoConfig: {
+      ...fixtureSiteSettings.seoConfig,
+      ...settings.seoConfig,
+    },
+  };
+}
+
+function withProfileDefaults(profile: Profile): Profile {
+  return {
+    ...fixtureProfile,
+    ...profile,
+    availability: {
+      ...fixtureProfile.availability,
+      ...profile.availability,
+    },
+    educationSummary: {
+      ...fixtureProfile.educationSummary,
+      ...profile.educationSummary,
+    },
+    experience:
+      Array.isArray(profile.experience) && profile.experience.length > 0
+        ? profile.experience
+        : fixtureProfile.experience,
+    journey:
+      Array.isArray(profile.journey) && profile.journey.length > 0
+        ? profile.journey
+        : fixtureProfile.journey,
+    skills:
+      Array.isArray(profile.skills) && profile.skills.length > 0
+        ? profile.skills
+        : fixtureProfile.skills,
+    socialLinks:
+      Array.isArray(profile.socialLinks) && profile.socialLinks.length > 0
+        ? profile.socialLinks
+        : fixtureProfile.socialLinks,
+  };
+}
+
+function withHomepageDefaults(settings: HomepageSetting): HomepageSetting {
+  return {
+    ...fixtureHomepageSettings,
+    ...settings,
+    heroAvailability: {
+      ...fixtureHomepageSettings.heroAvailability,
+      ...settings.heroAvailability,
+    },
+    heroMetrics:
+      Array.isArray(settings.heroMetrics) && settings.heroMetrics.length > 0
+        ? settings.heroMetrics
+        : fixtureHomepageSettings.heroMetrics,
+    sectionsVisibility: {
+      ...fixtureHomepageSettings.sectionsVisibility,
+      ...settings.sectionsVisibility,
+    },
+    sectionManager:
+      Array.isArray(settings.sectionManager) && settings.sectionManager.length > 0
+        ? settings.sectionManager
+        : fixtureHomepageSettings.sectionManager,
+    architectureLayers:
+      Array.isArray(settings.architectureLayers) && settings.architectureLayers.length > 0
+        ? settings.architectureLayers
+        : fixtureHomepageSettings.architectureLayers,
+    animationConfig: {
+      ...fixtureHomepageSettings.animationConfig,
+      ...settings.animationConfig,
+    },
+    themeConfig: {
+      ...fixtureHomepageSettings.themeConfig,
+      ...settings.themeConfig,
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Globals
 // ---------------------------------------------------------------------------
 
@@ -129,8 +218,9 @@ export const getSiteSettings = cache(async function getSiteSettings(): Promise<S
         depth: 1,
       });
       if (settings && settings.siteName) {
-        setCached(cacheKey, settings);
-        return settings;
+        const merged = withSiteSettingsDefaults(settings);
+        setCached(cacheKey, merged);
+        return merged;
       }
     } catch (error) {
       logCmsFallbackError("getSiteSettings", error);
@@ -153,8 +243,9 @@ export const getProfile = cache(async function getProfile(): Promise<Profile> {
         depth: 2,
       });
       if (profile && (profile.headline || profile.experience)) {
-        setCached(cacheKey, profile);
-        return profile;
+        const merged = withProfileDefaults(profile);
+        setCached(cacheKey, merged);
+        return merged;
       }
     } catch (error) {
       logCmsFallbackError("getProfile", error);
@@ -177,8 +268,9 @@ export const getHomepageSettings = cache(async function getHomepageSettings(): P
         depth: 2,
       });
       if (settings && (settings.heroHeadline || settings.featuredProjects)) {
-        setCached(cacheKey, settings);
-        return settings;
+        const merged = withHomepageDefaults(settings);
+        setCached(cacheKey, merged);
+        return merged;
       }
     } catch (error) {
       logCmsFallbackError("getHomepageSettings", error);

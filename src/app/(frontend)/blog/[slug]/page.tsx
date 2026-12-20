@@ -5,6 +5,7 @@ import Image from "next/image";
 import { draftMode } from "next/headers";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/Badge";
+import { PostCard } from "@/components/PostCard";
 import { ProjectCard } from "@/components/ProjectCard";
 import { PreviewBanner } from "@/components/PreviewBanner";
 import { RichTextRenderer } from "@/components/RichTextRenderer";
@@ -88,9 +89,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function BlogPostDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const { isEnabled: isDraftMode } = await draftMode();
-  const [post, siteSettings] = await Promise.all([
+  const [post, siteSettings, allPublishedPosts] = await Promise.all([
     getPostBySlug(slug, isDraftMode),
     getSiteSettings(),
+    getPublishedPosts({ limit: 12 }),
   ]);
 
   // Return 404 for missing slugs or unpublished drafts outside draft mode
@@ -142,6 +144,17 @@ export default async function BlogPostDetailPage({ params }: PageProps) {
 
   const readingTime = calculateReadingTime(post.content);
   const headings = extractHeadingsFromLexical(post.content);
+
+  const relatedArticles = allPublishedPosts
+    .filter((candidate) => candidate.slug !== post.slug)
+    .sort((a, b) => {
+      const aCat = a.category && typeof a.category === "object" && "slug" in a.category ? a.category.slug : null;
+      const bCat = b.category && typeof b.category === "object" && "slug" in b.category ? b.category.slug : null;
+      const aMatch = category?.slug && aCat === category.slug ? 1 : 0;
+      const bMatch = category?.slug && bCat === category.slug ? 1 : 0;
+      return bMatch - aMatch;
+    })
+    .slice(0, 2);
   const formattedPublishDate = post.publishedAt
     ? new Date(post.publishedAt).toLocaleDateString("en-US", {
         year: "numeric",
@@ -300,6 +313,25 @@ export default async function BlogPostDetailPage({ params }: PageProps) {
                   <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     {relatedProjects.map((project) => (
                       <ProjectCard key={project.id} project={project} />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Related Articles */}
+              {relatedArticles.length > 0 && (
+                <div className="mt-12 pt-8 border-t border-border">
+                  <div className="flex items-center justify-between gap-2 mb-6">
+                    <h2 className="text-xl font-bold tracking-tight text-foreground">
+                      Continue Reading
+                    </h2>
+                    <Link href="/blog" className="text-xs font-medium text-accent hover:underline">
+                      All articles →
+                    </Link>
+                  </div>
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 items-stretch">
+                    {relatedArticles.map((article, idx) => (
+                      <PostCard key={article.id} post={article} index={idx} />
                     ))}
                   </div>
                 </div>

@@ -229,6 +229,47 @@ export const fixtureProjects: Project[] = [
     technologies: [fixtureTags[0], fixtureTags[2]],
     repositoryUrl: "https://github.com/vrajclerk/portfolio",
     liveUrl: "https://example.com/demo-webhook",
+    metrics: [
+      { id: "pm-1", value: "0", label: "Duplicate Writes", context: "Database composite unique constraint" },
+      { id: "pm-2", value: "At-Least-Once", label: "Delivery Semantics", context: "Exponential backoff + advisory locks" },
+    ],
+    architectureDiagram: {
+      title: "Idempotent Webhook Ingestion Topology",
+      nodes: [
+        {
+          id: "ingress",
+          label: "1. Webhook Ingress",
+          role: "Signature & Schema",
+          badge: "Next.js / FastAPI",
+          tech: "HTTP/2, Payload Validation",
+          description: "Validates provider signatures, extracts monotonic event IDs, and enforces strict schema contracts before persistence.",
+        },
+        {
+          id: "dedup",
+          label: "2. Deduplication Ledger",
+          role: "Idempotency Guard",
+          badge: "Composite Index",
+          tech: "(source_id, event_id)",
+          description: "Executes PostgreSQL ON CONFLICT DO NOTHING to drop duplicate delivery bursts without external cache overhead.",
+        },
+        {
+          id: "queue",
+          label: "3. Retry & Backoff Queue",
+          role: "Async Resilience",
+          badge: "Exponential Backoff",
+          tech: "Jitter + Partitioned Locks",
+          description: "Decouples downstream side-effects and absorbs bursty provider retry storms without exhausting DB connections.",
+        },
+        {
+          id: "storage",
+          label: "4. Transactional State",
+          role: "ACID Persistence",
+          badge: "PostgreSQL",
+          tech: "Advisory Locks",
+          description: "Applies deterministic state transitions inside ACID transactions with monotonic sequence guards.",
+        },
+      ],
+    },
   },
   {
     id: 2,
@@ -330,6 +371,48 @@ export const fixtureProjects: Project[] = [
     technologies: [fixtureTags[0], fixtureTags[1], fixtureTags[2], fixtureTags[3]],
     repositoryUrl: "https://github.com/vrajclerk/portfolio",
     liveUrl: "https://vrajclerk.vercel.app",
+    metrics: [
+      { id: "pm-2-1", value: "₹0/mo", label: "Infrastructure Cost", context: "Vercel Hobby + Neon Free Tier" },
+      { id: "pm-2-2", value: "61", label: "Unit Tests Passing", context: "Node native test runner" },
+      { id: "pm-2-3", value: "4-Tier", label: "Cache Architecture", context: "React cache + TTL + ISR hooks" },
+    ],
+    architectureDiagram: {
+      title: "Embedded Monolith & Autonomous Sync Topology",
+      nodes: [
+        {
+          id: "edge",
+          label: "1. Next.js 16 Edge & RSC",
+          role: "Frontend Delivery",
+          badge: "App Router",
+          tech: "SSR / ISR + Revalidation",
+          description: "Serves public portfolio routes from (frontend) route group with Tailwind v4 CSS isolated from Payload Admin.",
+        },
+        {
+          id: "local-api",
+          label: "2. Payload Local API",
+          role: "In-Process CMS",
+          badge: "Payload 3.91",
+          tech: "Zero HTTP Serialization",
+          description: "Server Components query Payload directly in-process via getPayload(), eliminating cross-origin REST hops.",
+        },
+        {
+          id: "cache",
+          label: "3. Multi-Tier Cache",
+          role: "Latency Shield",
+          badge: "TTL + cache()",
+          tech: "60s TTL + Hook Busting",
+          description: "Combines request-level React cache() with process-level TTL caching invalidated on Payload afterChange hooks.",
+        },
+        {
+          id: "sync",
+          label: "4. Buffer Sync Worker",
+          role: "Automated Ingestion",
+          badge: "GraphQL Cron",
+          tech: "Lexical AST Serializer",
+          description: "Daily cron pulls LinkedIn posts via Buffer GraphQL, normalizes hashtags/excerpts, and stores Lexical AST in Neon Postgres.",
+        },
+      ],
+    },
     seo: {
       title: "Autonomous Developer Portfolio & Headless CMS Engine | Vraj Clerk",
       description:
@@ -632,6 +715,18 @@ export const fixtureSiteSettings: SiteSetting = {
     },
   ],
   publicEmail: "vrajclerk04@gmail.com",
+  focusAreas: [
+    { id: "fa-1", label: "FastAPI & Python Microservices" },
+    { id: "fa-2", label: "AWS Cloud Architecture" },
+    { id: "fa-3", label: "OpenSearch & Search Indices" },
+    { id: "fa-4", label: "PostgreSQL & DynamoDB" },
+    { id: "fa-5", label: "Locust Concurrency Testing" },
+    { id: "fa-6", label: "Distributed Systems Resilience" },
+  ],
+  seoConfig: {
+    titleTemplate: "%s | Vraj Clerk",
+    keywords: "Python Developer, Backend Engineer, FastAPI, PostgreSQL, AWS, OpenSearch, Distributed Systems, Docker",
+  },
 };
 
 export const fixtureProfile: Profile = {
@@ -657,6 +752,82 @@ export const fixtureProfile: Profile = {
   shortBio: createLexicalDoc(
     "Python Developer with professional experience building backend services, reusable Python utilities, REST APIs, and cloud-based applications. Hands-on experience with FastAPI, PostgreSQL, OpenSearch, AWS, and Docker, including enterprise application development, search integration, and scalable backend architecture. Additional experience in deep learning and computer vision using U-Net and ResNet34."
   ),
+  availability: {
+    statusLabel: "Active Software Developer",
+    noticePeriod: "2 Months",
+    workMode: "Remote / Hybrid / Relocation",
+    baseLocation: "Ahmedabad / Surat, Gujarat, India",
+    responseSla: "< 24h (Business Days)",
+  },
+  educationSummary: {
+    degree: "Bachelor of Engineering / Computer Science",
+    status: "Verified Degree",
+    coursework:
+      "Core coursework in Data Structures, Algorithms, Database Management Systems, and Computer Networks.",
+  },
+  journey: [
+    {
+      id: "j-1",
+      entryType: "work",
+      title: "Software Developer Intern → Junior Software Developer",
+      organization: "Techlusion",
+      location: "Ahmedabad, Gujarat, India",
+      period: "Dec 2024 – Present",
+      startDate: "2024-12-01T00:00:00.000Z",
+      current: true,
+      summary:
+        "Designing backend services, reusable Python OpenSearch utilities, hierarchical enterprise material models, and AWS cloud infrastructure.",
+      highlights:
+        "Developed an internal Python package encapsulating OpenSearch queries into reusable utilities across development teams.\nArchitected a scalable Master-Child Material Architecture migrating legacy models with DynamoDB Streams audit tracking and OpenSearch indexing.\nBuilt and maintained AWS infrastructure across Lambda, DynamoDB, S3, API Gateway, EC2, and ECR.\nImplemented Auth0-based authentication and role-based access control (RBAC) across multiple applications.\nBuilt an equipment visualization and high-throughput Excel import synchronization module.",
+      technologies: "Python, FastAPI, AWS Lambda, DynamoDB Streams, OpenSearch, Auth0, Docker",
+      displayOrder: 1,
+    },
+    {
+      id: "j-2",
+      entryType: "project",
+      title: "Competitive Pickleball Matchmaking & Scoring Platform",
+      organization: "Systems Architecture Project",
+      location: "Backend & Concurrency",
+      period: "2025",
+      current: false,
+      summary:
+        "Engineered real-time matchmaking, team rating calculations, and geospatial leaderboards sustaining 800+ concurrent Locust-tested users.",
+      highlights:
+        "Offloaded ranking recalculations to asynchronous background worker queues to keep match-completion API latency under 100ms.\nMaintained strict scoring idempotency and PostgreSQL ACID transaction safety under burst tournament load.",
+      technologies: "Python, FastAPI, PostgreSQL, Locust, Async Worker Queues",
+      displayOrder: 2,
+    },
+    {
+      id: "j-3",
+      entryType: "milestone",
+      title: "Autonomous Developer Portfolio & Headless CMS Engine",
+      organization: "Production Open Architecture",
+      location: "Self-Hosted Monolith",
+      period: "2026",
+      current: false,
+      summary:
+        "Unified Next.js 16 App Router and Payload CMS 3 into a ₹0/month monolith with Buffer GraphQL LinkedIn synchronization and multi-tier caching.",
+      highlights:
+        "Eliminated inter-service HTTP latency via Payload Local API bindings and route-group CSS isolation.\nImplemented automated GraphQL ingestion, Lexical AST conversion, and 61 automated unit tests.",
+      technologies: "Next.js 16, TypeScript, Payload CMS 3, PostgreSQL, Vercel Blob",
+      displayOrder: 3,
+    },
+    {
+      id: "j-4",
+      entryType: "education",
+      title: "Bachelor of Engineering / Computer Science",
+      organization: "Undergraduate Engineering Program",
+      location: "Gujarat, India",
+      period: "Verified Degree",
+      current: false,
+      summary:
+        "Built foundational systems engineering depth in Data Structures, Algorithms, Database Management Systems, and Computer Networks.",
+      highlights:
+        "Applied computer vision and deep learning principles to build the Lixor U-Net + ResNet34 liquid level segmentation pipeline.",
+      technologies: "Data Structures, Algorithms, DBMS, Computer Networks, Python",
+      displayOrder: 4,
+    },
+  ],
   experience: [
     {
       id: "exp-1",
@@ -744,15 +915,204 @@ export const fixtureProfile: Profile = {
 
 export const fixtureHomepageSettings: HomepageSetting = {
   id: 1,
+  heroEyebrow: "Python & Backend Systems Engineer",
   heroHeadline: "Python & Backend Systems Engineer",
   heroSubheadline:
     "Building resilient backend services, reusable Python packages, and cloud-native architectures with FastAPI, PostgreSQL, AWS, and OpenSearch. Focused on high-throughput reliability, clean system design, and evidence-based performance.",
+  heroAvailability: {
+    showBadge: true,
+    label: "Active Software Developer • Python & Cloud Systems",
+    statusTone: "emerald",
+  },
+  heroMetrics: [
+    {
+      id: "hm-1",
+      value: "800+",
+      label: "Concurrent Load Tested",
+      detail: "Sustained via Locust with async queue offloading",
+      isAccent: false,
+    },
+    {
+      id: "hm-2",
+      value: "< 100ms",
+      label: "Match & Query Latency",
+      detail: "Indexed PostgreSQL & OpenSearch retrieval paths",
+      isAccent: false,
+    },
+    {
+      id: "hm-3",
+      value: "6",
+      label: "Production Stack Domains",
+      detail: "Python, FastAPI, PostgreSQL, OpenSearch, AWS, Docker",
+      isAccent: true,
+    },
+    {
+      id: "hm-4",
+      value: "₹0/mo",
+      label: "Portfolio Cloud Footprint",
+      detail: "Serverless monolith engineered within free-tier budgets",
+      isAccent: false,
+    },
+  ],
   featuredProjects: [fixtureProjects[0], fixtureProjects[1], fixtureProjects[2]],
   featuredPosts: [fixturePosts[0], fixturePosts[1]],
   sectionsVisibility: {
+    showMetrics: true,
     showProjects: true,
+    showArchitecture: true,
+    showJourney: true,
     showPosts: true,
     showSkills: true,
     showContact: true,
+  },
+  sectionManager: [
+    {
+      id: "sec-1",
+      sectionKey: "metrics",
+      enabled: true,
+      displayOrder: 1,
+      eyebrow: "Verified Telemetry",
+      heading: "Production Engineering Signals",
+      description:
+        "Measurable benchmarks and system properties verified across load tests, enterprise backends, and deployed platforms.",
+    },
+    {
+      id: "sec-2",
+      sectionKey: "projects",
+      enabled: true,
+      displayOrder: 2,
+      eyebrow: "Case Studies",
+      heading: "Featured Engineering Systems",
+      description:
+        "Architectural breakdowns covering problem constraints, tradeoffs, data pipelines, and verified outcomes.",
+    },
+    {
+      id: "sec-3",
+      sectionKey: "architecture",
+      enabled: true,
+      displayOrder: 3,
+      eyebrow: "Interactive Systems Map",
+      heading: "How I Architect Production Software",
+      description:
+        "Explore each layer from application ingress to databases, search indices, AWS infrastructure, and reliability guardrails.",
+    },
+    {
+      id: "sec-4",
+      sectionKey: "skills",
+      enabled: true,
+      displayOrder: 4,
+      eyebrow: "Core Capabilities",
+      heading: "Practical Technologies & Tooling",
+      description:
+        "Categorized by real-world usage, architectural specialization, and production experience.",
+    },
+    {
+      id: "sec-5",
+      sectionKey: "journey",
+      enabled: true,
+      displayOrder: 5,
+      eyebrow: "Engineering Timeline",
+      heading: "Experience, Systems & Milestones",
+      description:
+        "Progression across production backend development, systems projects, and computer science foundations.",
+    },
+    {
+      id: "sec-6",
+      sectionKey: "posts",
+      enabled: true,
+      displayOrder: 6,
+      eyebrow: "Technical Articles",
+      heading: "Recent Engineering Writing",
+      description:
+        "Field notes on backend concurrency, idempotency, code review rigor, and system architecture.",
+    },
+    {
+      id: "sec-7",
+      sectionKey: "contact",
+      enabled: true,
+      displayOrder: 7,
+      eyebrow: "Connect",
+      heading: "Start an Engineering Conversation",
+      description:
+        "Available for backend systems discussions, architecture reviews, and impactful engineering roles.",
+    },
+  ],
+  architectureLayers: [
+    {
+      id: "arch-1",
+      layerKey: "application",
+      title: "Frontend & Application Layer",
+      subtitle: "Type-Safe Client & Server Boundaries",
+      purpose:
+        "Deliver fast, accessible user interfaces and clean server-rendered data views with strict end-to-end TypeScript contracts.",
+      productionUsage:
+        "Built unified Next.js 16 App Router interfaces, interactive data visualization modules for equipment tracking, and responsive client workspaces.",
+      technologies: "Next.js, React, TypeScript, Tailwind CSS, Auth0 UI",
+      relatedProjectSlugs: "zero-cost-portfolio-cms",
+    },
+    {
+      id: "arch-2",
+      layerKey: "backend",
+      title: "Backend & API Layer",
+      subtitle: "High-Throughput Python & Async Services",
+      purpose:
+        "Design resilient REST APIs, Pydantic validation schemas, RBAC middleware, and reusable internal Python packages.",
+      productionUsage:
+        "Engineered FastAPI asynchronous endpoints, internal OpenSearch query encapsulation libraries at Techlusion, and high-throughput Excel import sync pipelines.",
+      technologies: "Python, FastAPI, Pydantic, REST APIs, Auth0 RBAC, Node.js",
+      relatedProjectSlugs: "webhook-processing-pipeline, zero-cost-portfolio-cms",
+    },
+    {
+      id: "arch-3",
+      layerKey: "database",
+      title: "Database & Search Layer",
+      subtitle: "ACID Persistence, CDC Streams & Full-Text Search",
+      purpose:
+        "Model hierarchical and relational schemas that maintain consistency under concurrent writes while serving sub-100ms search queries.",
+      productionUsage:
+        "Architected Master-Child Material schemas using DynamoDB Streams into OpenSearch, plus partitioned PostgreSQL tables and composite deduplication keys.",
+      technologies: "PostgreSQL, OpenSearch, Amazon DynamoDB, DynamoDB Streams, MySQL, MongoDB",
+      relatedProjectSlugs: "webhook-processing-pipeline, zero-cost-portfolio-cms",
+    },
+    {
+      id: "arch-4",
+      layerKey: "cloud",
+      title: "Cloud Infrastructure & DevOps",
+      subtitle: "Serverless Compute, Containers & IaC",
+      purpose:
+        "Provision reproducible, cost-efficient cloud runtimes, CI/CD pipelines, and containerized microservice deployments.",
+      productionUsage:
+        "Built and maintained production AWS workloads using Lambda, S3, API Gateway, EC2, and ECR alongside Docker containers, Terraform IaC, and GitHub Actions.",
+      technologies: "AWS Lambda, S3, API Gateway, EC2, ECR, Docker, Terraform, GitHub Actions",
+      relatedProjectSlugs: "zero-cost-portfolio-cms",
+    },
+    {
+      id: "arch-5",
+      layerKey: "reliability",
+      title: "System Design & Reliability",
+      subtitle: "Concurrency Safety, Load Testing & Observability",
+      purpose:
+        "Guarantee correctness under duplicate events, network retries, and peak concurrent traffic through load testing and idempotency.",
+      productionUsage:
+        "Load-tested matchmaking backends to 800+ concurrent users via Locust, built idempotent webhook guards, and shipped structured health telemetry.",
+      technologies: "Locust, Idempotency Keys, Async Queues, Audit Logging, Unit Testing",
+      relatedProjectSlugs: "webhook-processing-pipeline, lexical-ast-converter",
+    },
+  ],
+  animationConfig: {
+    enabled: true,
+    intensity: "balanced",
+    speed: "normal",
+    enableScrollReveals: true,
+    enableHoverEffects: true,
+    enableBackgroundTopology: true,
+    enableCustomCursor: true,
+  },
+  themeConfig: {
+    defaultMode: "dark",
+    lightAccent: "#1D4ED8",
+    darkAccent: "#FF6B00",
+    surfaceStyle: "glass",
+    fontPreset: "geist-fraunces",
   },
 };

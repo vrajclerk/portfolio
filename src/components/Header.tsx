@@ -3,8 +3,10 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "motion/react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Logo } from "@/components/Logo";
+import { Magnetic } from "@/components/Magnetic";
 
 interface HeaderProps {
   siteName?: string;
@@ -17,8 +19,9 @@ export function Header({
   showProjects = true,
   showBlog = true,
 }: HeaderProps) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+  const [openPathname, setOpenPathname] = useState<string | null>(null);
+  const mobileMenuOpen = openPathname === pathname;
 
   const navItems = [
     ...(showProjects ? [{ label: "Projects", href: "/projects" }] : []),
@@ -28,20 +31,16 @@ export function Header({
     { label: "Resume", href: "/resume" },
   ];
 
-  // Close mobile menu on Escape key press or route change
+  // Close mobile menu on Escape key press
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && mobileMenuOpen) {
-        setMobileMenuOpen(false);
+        setOpenPathname(null);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [mobileMenuOpen]);
-
-  useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [pathname]);
 
   return (
     <>
@@ -49,7 +48,7 @@ export function Header({
       {mobileMenuOpen && (
         <div
           aria-hidden="true"
-          onClick={() => setMobileMenuOpen(false)}
+          onClick={() => setOpenPathname(null)}
           className="fixed inset-0 z-30 bg-background/50 backdrop-blur-xs md:hidden"
         />
       )}
@@ -93,7 +92,7 @@ export function Header({
               </div>
             </Link>
 
-            {/* Center: Segmented Navigation (Desktop) */}
+            {/* Center: Segmented Navigation with Shared-Element Sliding Pill (Desktop) */}
             <nav
               className="hidden md:flex items-center gap-1 rounded-full bg-muted/60 dark:bg-muted/40 p-1 border border-border/60 dark:border-white/10 shadow-inner"
               aria-label="Main Navigation"
@@ -106,44 +105,73 @@ export function Header({
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`relative flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ${
+                    className={`relative flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 ${
                       isActive
-                        ? "bg-card dark:bg-card text-foreground shadow-xs font-bold"
-                        : "text-muted-foreground hover:text-foreground hover:bg-card/50"
+                        ? "text-foreground font-bold"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                     aria-current={isActive ? "page" : undefined}
                   >
                     {isActive && (
-                      <span
+                      <motion.span
+                        layoutId="header-active-pill"
+                        transition={{
+                          type: "spring",
+                          stiffness: 380,
+                          damping: 30,
+                        }}
                         aria-hidden="true"
-                        className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse-dot"
+                        className="absolute inset-0 rounded-full bg-card dark:bg-card border border-accent/35 shadow-xs"
                       />
                     )}
-                    {item.label}
+                    <span className="relative z-10 flex items-center gap-1.5">
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse-dot"
+                        />
+                      )}
+                      <span>{item.label}</span>
+                    </span>
                   </Link>
                 );
               })}
             </nav>
 
-            {/* Right: Quick CTA & Appearance Controls */}
-            <div className="flex items-center gap-2">
-              {/* Quick "Let's Talk →" CTA pill */}
-              <Link
-                href="/contact"
-                className="hidden lg:inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-1.5 text-xs font-bold text-accent-foreground shadow-sm hover:shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all group overflow-hidden relative"
+            {/* Right: Quick Command Palette, CTA & Appearance Controls */}
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent("command-palette-toggle"))}
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-border/80 dark:border-white/10 bg-muted/50 px-2.5 py-1.5 text-[11px] font-mono text-muted-foreground transition-colors hover:border-accent hover:text-foreground cursor-pointer"
+                aria-label="Open Command Palette (Ctrl+K or Cmd+K)"
+                title="Command Palette (⌘K)"
               >
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-0 w-3/5 h-full bg-linear-to-r from-transparent via-white/35 to-transparent -skew-x-20 animate-shimmer-sweep pointer-events-none"
-                />
-                <span>Get in Touch</span>
-                <span
-                  aria-hidden="true"
-                  className="transition-transform duration-200 group-hover:translate-x-1"
+                <span>Search</span>
+                <kbd className="rounded bg-card px-1.5 py-0.5 text-[10px] font-bold text-foreground border border-border/60">
+                  ⌘K
+                </kbd>
+              </button>
+
+              {/* Quick "Let's Talk →" CTA pill */}
+              <Magnetic className="hidden lg:inline-block" maxOffset={6} strength={0.18}>
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-1.5 text-xs font-bold text-accent-foreground shadow-sm hover:shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all group overflow-hidden relative"
                 >
-                  →
-                </span>
-              </Link>
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 w-3/5 h-full bg-linear-to-r from-transparent via-white/35 to-transparent -skew-x-20 animate-shimmer-sweep pointer-events-none"
+                  />
+                  <span>Get in Touch</span>
+                  <span
+                    aria-hidden="true"
+                    className="transition-transform duration-200 group-hover:translate-x-1"
+                  >
+                    →
+                  </span>
+                </Link>
+              </Magnetic>
 
               {/* Theme Toggle Button with hover spin */}
               <ThemeToggle className="ml-0.5 transition-transform duration-300 hover:rotate-180 hover:scale-105" />
@@ -151,7 +179,7 @@ export function Header({
               {/* Mobile menu toggle with accessible 44px touch target */}
               <button
                 type="button"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                onClick={() => setOpenPathname(mobileMenuOpen ? null : pathname)}
                 className="flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-border/80 dark:border-white/10 text-muted-foreground md:hidden hover:text-foreground hover:bg-muted/60 transition-colors focus:outline-hidden cursor-pointer"
                 aria-expanded={mobileMenuOpen}
                 aria-label="Toggle navigation menu"
@@ -181,7 +209,7 @@ export function Header({
                     <Link
                       key={item.href}
                       href={item.href}
-                      onClick={() => setMobileMenuOpen(false)}
+                      onClick={() => setOpenPathname(null)}
                       className={`flex items-center justify-between rounded-xl px-4 py-3 text-base font-semibold transition-colors ${
                         isActive
                           ? "bg-accent/10 text-accent font-bold"
@@ -196,10 +224,21 @@ export function Header({
                 })}
 
                 {/* Prominent CTA in Mobile Drawer */}
-                <div className="pt-2">
+                <div className="pt-2 flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenPathname(null);
+                      window.dispatchEvent(new CustomEvent("command-palette-toggle"));
+                    }}
+                    className="flex w-full items-center justify-between rounded-xl border border-border/80 bg-muted/40 px-4 py-2.5 text-xs font-mono font-semibold text-foreground transition-colors hover:border-accent"
+                  >
+                    <span>Quick Search &amp; Commands</span>
+                    <kbd className="rounded bg-card px-1.5 py-0.5 text-[10px] border border-border/60">⌘K</kbd>
+                  </button>
                   <Link
                     href="/contact"
-                    onClick={() => setMobileMenuOpen(false)}
+                    onClick={() => setOpenPathname(null)}
                     className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-bold text-accent-foreground shadow-sm transition-all active:scale-[0.98]"
                   >
                     <span>Get in Touch</span>

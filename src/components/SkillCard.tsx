@@ -192,10 +192,12 @@ export function SkillCard({ group, isCompactMobile = false }: SkillCardProps) {
             const isExpanded = expandedSkillId === skillId;
 
             return (
-              <div
+              <button
                 key={skillId}
+                type="button"
                 onClick={() => toggleSkillExpand(skillId)}
-                className={`group/skill rounded-xl border p-2 sm:p-2.5 transition-all duration-200 cursor-pointer ${
+                aria-expanded={isExpanded}
+                className={`group/skill w-full text-left rounded-xl border p-2 sm:p-2.5 transition-all duration-200 cursor-pointer ${
                   isExpanded
                     ? "border-accent/40 bg-accent/5 dark:bg-accent/10"
                     : "border-transparent hover:border-border/60 hover:bg-muted/40 dark:hover:bg-muted/30"
@@ -220,7 +222,7 @@ export function SkillCard({ group, isCompactMobile = false }: SkillCardProps) {
                     {skill.context}
                   </p>
                 )}
-              </div>
+              </button>
             );
           })}
         </div>

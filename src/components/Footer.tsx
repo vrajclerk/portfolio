@@ -7,12 +7,14 @@ import type { SiteSetting } from "@/payload-types";
 
 export interface FooterProps {
   siteSettings?: SiteSetting | null;
+  statusLabel?: string | null;
   showProjects?: boolean;
   showBlog?: boolean;
 }
 
 export function Footer({
   siteSettings,
+  statusLabel,
   showProjects = true,
   showBlog = true,
 }: FooterProps) {
@@ -73,14 +75,17 @@ export function Footer({
     { label: "Resume", href: "/resume" },
   ];
 
-  const focusAreas = [
-    "FastAPI & Python Microservices",
-    "AWS Cloud Architecture",
-    "OpenSearch & Search Indices",
-    "PostgreSQL & DynamoDB",
-    "Locust Concurrency Testing",
-    "Distributed Systems Resilience",
-  ];
+  const focusAreas =
+    Array.isArray(siteSettings?.focusAreas) && siteSettings.focusAreas.length > 0
+      ? siteSettings.focusAreas.map((f) => f.label)
+      : [
+          "FastAPI & Python Microservices",
+          "AWS Cloud Architecture",
+          "OpenSearch & Search Indices",
+          "PostgreSQL & DynamoDB",
+          "Locust Concurrency Testing",
+          "Distributed Systems Resilience",
+        ];
 
   return (
     <footer
@@ -142,7 +147,7 @@ export function Footer({
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
                 </span>
                 <span className="font-semibold text-foreground">
-                  Active Software Developer
+                  {statusLabel || "Active Software Developer"}
                 </span>
               </div>
               <span className="hidden sm:inline text-border dark:text-white/20">•</span>
@@ -253,33 +258,46 @@ export function Footer({
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-            {/* GitHub */}
-            <a
-              href="https://github.com/vrajclerk"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/60 px-3.5 py-1.5 text-xs font-medium text-foreground transition-all duration-200 hover:border-foreground hover:bg-card hover:-translate-y-0.5"
-              aria-label="GitHub Profile"
-            >
-              <svg className="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
-              </svg>
-              <span>GitHub</span>
-            </a>
+            {(() => {
+              const socialLinks = siteSettings?.socialLinks || [];
+              const githubUrl =
+                socialLinks.find((l) => l.label.toLowerCase().includes("github"))?.url ||
+                "https://github.com/vrajclerk";
+              const linkedinUrl =
+                socialLinks.find((l) => l.label.toLowerCase().includes("linkedin"))?.url ||
+                "https://linkedin.com/in/vraj-clerk";
+              return (
+                <>
+                  {/* GitHub */}
+                  <a
+                    href={githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/60 px-3.5 py-1.5 text-xs font-medium text-foreground transition-all duration-200 hover:border-foreground hover:bg-card hover:-translate-y-0.5"
+                    aria-label="GitHub Profile"
+                  >
+                    <svg className="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                      <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+                    </svg>
+                    <span>GitHub</span>
+                  </a>
 
-            {/* LinkedIn */}
-            <a
-              href="https://linkedin.com/in/vrajclerk"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/60 px-3.5 py-1.5 text-xs font-medium text-foreground transition-all duration-200 hover:border-[#0A66C2] hover:text-[#0A66C2] hover:bg-card hover:-translate-y-0.5"
-              aria-label="LinkedIn Profile"
-            >
-              <svg className="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.45a1.6 1.6 0 0 0-1.6 1.6 1.6 1.6 0 0 0 1.6 1.6 1.6 1.6 0 0 0 1.6-1.6 1.6 1.6 0 0 0-1.6-1.6Z" />
-              </svg>
-              <span>LinkedIn</span>
-            </a>
+                  {/* LinkedIn */}
+                  <a
+                    href={linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/60 px-3.5 py-1.5 text-xs font-medium text-foreground transition-all duration-200 hover:border-[#0A66C2] hover:text-[#0A66C2] hover:bg-card hover:-translate-y-0.5"
+                    aria-label="LinkedIn Profile"
+                  >
+                    <svg className="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.45a1.6 1.6 0 0 0-1.6 1.6 1.6 1.6 0 0 0 1.6 1.6 1.6 1.6 0 0 0 1.6-1.6 1.6 1.6 0 0 0-1.6-1.6Z" />
+                    </svg>
+                    <span>LinkedIn</span>
+                  </a>
+                </>
+              );
+            })()}
 
             {/* Resume Link */}
             <Link

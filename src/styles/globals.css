@@ -30,12 +30,25 @@
   --card: #FFFFFF;                /* Pure White */
   --card-foreground: #0F172A;
   --accent: #1D4ED8;              /* Copenhagen Deep Cobalt */
+  --accent-secondary: #0284C7;    /* Architectural Cyan-Blue */
   --accent-foreground: #FFFFFF;
   --badge-bg: #0F172A;            /* Deep Obsidian Navy Badge */
   --badge-fg: #F8FAFC;            /* Luminous Antarctic Ice */
   --badge-muted: #94A3B8;         /* Cool Slate */
   --badge-accent: #38BDF8;        /* Sky Blue Metric Glow */
   --plate-bg: linear-gradient(145deg, #F1F5F9 0%, #E2E8F0 100%);
+  --surface-elevated: rgba(255, 255, 255, 0.92);
+  --surface-glass: rgba(255, 255, 255, 0.85);
+  --radius-card: 1.5rem;
+  --radius-pill: 9999px;
+  --radius-control: 0.75rem;
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+  --shadow-elevated: 0 20px 45px -15px rgba(15, 23, 42, 0.14);
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --duration-slow: 550ms;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark,
@@ -49,12 +62,39 @@
   --card: #161A22;                /* Solid Plate */
   --card-foreground: #FFFFFF;
   --accent: #FF6B00;              /* High-Voltage Blaze Orange */
+  --accent-secondary: #38BDF8;    /* Telemetry Sky Cyan */
   --accent-foreground: #0E1013;
   --badge-bg: #161A22;            /* Matching Plate Badge */
   --badge-fg: #FFFFFF;            /* Pure Crisp White */
   --badge-muted: #9BA3AF;         /* Silver Grey */
   --badge-accent: #FF6B00;        /* Blaze Orange Metric Glow */
   --plate-bg: linear-gradient(160deg, #161A22 0%, #0F1217 100%);
+  --surface-elevated: rgba(19, 23, 32, 0.92);
+  --surface-glass: rgba(18, 22, 29, 0.88);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3), 0 14px 32px -14px rgba(0, 0, 0, 0.55);
+  --shadow-elevated: 0 24px 55px -16px rgba(0, 0, 0, 0.78);
+}
+
+/* CMS Animation Speed & Surface Modifiers */
+[data-motion-speed="fast"] {
+  --duration-fast: 100ms;
+  --duration-normal: 175ms;
+  --duration-slow: 350ms;
+}
+
+[data-motion-speed="slow"] {
+  --duration-fast: 220ms;
+  --duration-normal: 380ms;
+  --duration-slow: 750ms;
+}
+
+[data-motion="disabled"] *,
+[data-motion="disabled"] ::before,
+[data-motion="disabled"] ::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 
 /* ---------------------------------------------------------------------------
@@ -71,6 +111,7 @@
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-accent: var(--accent);
+  --color-accent-secondary: var(--accent-secondary);
   --color-accent-foreground: var(--accent-foreground);
   --color-badge: var(--badge-bg);
   --color-badge-foreground: var(--badge-fg);
@@ -474,26 +515,21 @@ body.custom-cursor-enabled [contenteditable="true"] {
 }
 
 /* ---------------------------------------------------------------------------
- * Concept 2: Spatial 3D Holographic Docking Reveal on Scroll
+ * Compositor-Only Spatial Reveal on Scroll (Transform & Opacity Only)
  * --------------------------------------------------------------------------- */
 .reveal-init {
   opacity: 0;
-  will-change: transform, opacity, filter, box-shadow;
-  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.75s cubic-bezier(0.16, 1, 0.3, 1),
-              filter 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity var(--duration-slow) var(--ease-out-expo),
+              transform var(--duration-slow) var(--ease-out-expo);
   position: relative;
 }
 
-/* Spatial 3D Card Docking */
+/* Spatial Card Entrance */
 .reveal-spatial-card {
   height: 100%;
   display: flex;
   flex-direction: column;
-  transform: perspective(1200px) rotateX(20deg) translate3d(0, 50px, -70px) scale(0.93);
-  filter: blur(6px);
-  box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.85);
+  transform: perspective(1200px) rotateX(8deg) translate3d(0, 24px, 0) scale(0.97);
 }
 
 .reveal-spatial-card > * {
@@ -505,72 +541,125 @@ body.custom-cursor-enabled [contenteditable="true"] {
 .reveal-spatial-card.reveal-visible {
   opacity: 1 !important;
   transform: perspective(1200px) rotateX(0deg) translate3d(0, 0, 0) scale(1) !important;
-  filter: blur(0px) !important;
-  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.1)) !important;
 }
 
-/* Spatial 3D Section Header */
+/* Section Header Entrance */
 .reveal-header-mode {
-  transform: perspective(1000px) rotateX(12deg) translate3d(0, 20px, -30px);
-  filter: blur(3px);
+  transform: translate3d(0, 16px, 0);
 }
 
 .reveal-header-mode.reveal-visible {
   opacity: 1 !important;
-  transform: perspective(1000px) rotateX(0deg) translate3d(0, 0, 0) !important;
-  filter: blur(0px) !important;
+  transform: translate3d(0, 0, 0) !important;
 }
 
-/* Section Header Accent Shimmer Line */
+/* Section Header Accent Shimmer Line (GPU scaleX instead of width) */
 .header-reveal-beam {
   position: absolute;
   bottom: 0;
   left: 0;
-  width: 0%;
+  width: 100%;
   height: 2px;
-  background: linear-gradient(90deg, var(--accent), #FFFFFF, transparent);
-  transition: width 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.25s;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--accent), var(--accent-secondary), transparent);
+  transition: transform 0.75s var(--ease-out-expo) 0.15s;
 }
 
 .reveal-visible .header-reveal-beam {
-  width: 100%;
+  transform: scaleX(1);
 }
 
-/* Mobile-optimized smooth 2D reveals: eliminates 3D subpixel font blur and GPU strain */
+/* Mobile-optimized smooth 2D reveals */
 @media (max-width: 640px) {
   .reveal-spatial-card {
-    transform: translate3d(0, 20px, 0) scale(0.98);
-    filter: blur(0px);
-    box-shadow: none;
+    transform: translate3d(0, 16px, 0) scale(0.985);
   }
   .reveal-spatial-card.reveal-visible {
     transform: translate3d(0, 0, 0) scale(1) !important;
-    filter: blur(0px) !important;
   }
   .reveal-header-mode {
-    transform: translate3d(0, 14px, 0);
-    filter: blur(0px);
+    transform: translate3d(0, 12px, 0);
   }
   .reveal-header-mode.reveal-visible {
     transform: translate3d(0, 0, 0) !important;
-    filter: blur(0px) !important;
   }
 }
 
-/* Accessibility: reduced motion */
+/* Accessibility: reduced motion & CMS disabled motion */
 @media (prefers-reduced-motion: reduce) {
   .reveal-init,
   .reveal-spatial-card,
   .reveal-header-mode {
     opacity: 1 !important;
     transform: none !important;
-    filter: none !important;
-    box-shadow: none !important;
     transition: none !important;
   }
   .header-reveal-beam {
-    width: 100% !important;
+    transform: scaleX(1) !important;
     transition: none !important;
   }
+}
+
+[data-motion="disabled"] .reveal-init,
+[data-motion="disabled"] .reveal-spatial-card,
+[data-motion="disabled"] .reveal-header-mode {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+[data-motion="disabled"] .header-reveal-beam {
+  transform: scaleX(1) !important;
+  transition: none !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * Pointer Radial Spotlight Overlay (Compositor Opacity Only)
+ * --------------------------------------------------------------------------- */
+.spotlight-surface {
+  position: relative;
+  transform-style: preserve-3d;
+  --mx: 50%;
+  --my: 50%;
+}
+
+.spotlight-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 20;
+  background: radial-gradient(
+    280px circle at var(--mx) var(--my),
+    color-mix(in srgb, var(--accent) 18%, transparent),
+    transparent 70%
+  );
+  transition: opacity 0.25s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-surface:hover::after {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-surface {
+    transform: none !important;
+  }
+  .spotlight-surface::after {
+    display: none;
+  }
+}
+
+[data-motion="disabled"] .spotlight-surface {
+  transform: none !important;
+}
+
+[data-motion="disabled"] .spotlight-surface::after {
+  display: none;
 }
 

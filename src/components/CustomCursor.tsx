@@ -21,10 +21,18 @@ import React, { useEffect, useRef } from "react";
  * - Complete pointer-events: none (never interferes with clicking, scrolling, or drag).
  * - Respects prefers-reduced-motion.
  */
-export function CustomCursor() {
+export function CustomCursor({ enabled = true }: { enabled?: boolean }) {
   const cursorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!enabled) return;
+
+    const finePointerQuery = window.matchMedia("(pointer: fine)");
+    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!finePointerQuery.matches || reducedMotionQuery.matches) {
+      return;
+    }
+
     const cursorEl = cursorRef.current;
     if (!cursorEl) return;
 
@@ -121,7 +129,9 @@ export function CustomCursor() {
       document.removeEventListener("mouseenter", handleMouseEnter);
       document.removeEventListener("mouseover", handleMouseOver);
     };
-  }, []);
+  }, [enabled]);
+
+  if (!enabled) return null;
 
   return (
     <div

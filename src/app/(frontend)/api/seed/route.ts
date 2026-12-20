@@ -8,7 +8,19 @@ import path from "path";
 import {
   createLexicalDoc,
   fixtureCategories,
+  fixtureHomepageSettings,
+  fixtureProfile,
+  fixtureSiteSettings,
 } from "@/lib/fixtures";
+
+function stripItemIds<T extends { id?: string | null }>(items?: T[] | null): Omit<T, "id">[] | undefined {
+  if (!Array.isArray(items)) return undefined;
+  return items.map((item) => {
+    const copy = { ...item };
+    delete copy.id;
+    return copy;
+  });
+}
 
 export async function GET() {
   try {
@@ -621,6 +633,9 @@ export async function GET() {
       ),
       ...(profileMediaId ? { profileImage: profileMediaId } : {}),
       ...(resumeMediaId ? { resumeFile: resumeMediaId } : {}),
+      availability: fixtureProfile.availability,
+      educationSummary: fixtureProfile.educationSummary,
+      journey: stripItemIds(fixtureProfile.journey),
       experience: [
         {
           organization: "Techlusion",
@@ -711,6 +726,8 @@ export async function GET() {
           { label: "GitHub", url: "https://github.com/vrajclerk" },
           { label: "LinkedIn", url: "https://linkedin.com/in/vraj-clerk" },
         ],
+        focusAreas: stripItemIds(fixtureSiteSettings.focusAreas),
+        seoConfig: fixtureSiteSettings.seoConfig,
       },
     });
 
@@ -728,17 +745,19 @@ export async function GET() {
     const updatedHomepageSettings = await payload.updateGlobal({
       slug: "homepage-settings",
       data: {
+        heroEyebrow: fixtureHomepageSettings.heroEyebrow,
         heroHeadline: "Python & Backend Systems Engineer",
         heroSubheadline:
           "Building resilient backend services, reusable Python packages, and cloud-native architectures with FastAPI, PostgreSQL, AWS, and OpenSearch. Focused on high-throughput reliability, clean system design, and evidence-based performance.",
+        heroAvailability: fixtureHomepageSettings.heroAvailability,
+        heroMetrics: stripItemIds(fixtureHomepageSettings.heroMetrics),
         featuredProjects: seededProjectIds.slice(0, 3),
         featuredPosts: featuredPostIds,
-        sectionsVisibility: {
-          showProjects: true,
-          showPosts: true,
-          showSkills: true,
-          showContact: true,
-        },
+        sectionsVisibility: fixtureHomepageSettings.sectionsVisibility,
+        sectionManager: stripItemIds(fixtureHomepageSettings.sectionManager),
+        architectureLayers: stripItemIds(fixtureHomepageSettings.architectureLayers),
+        animationConfig: fixtureHomepageSettings.animationConfig,
+        themeConfig: fixtureHomepageSettings.themeConfig,
       },
     });
 

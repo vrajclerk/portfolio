@@ -2,54 +2,34 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { HeroCopyButton } from "@/components/HeroCopyButton";
+import { HeroTopologyMesh } from "@/components/HeroTopologyMesh";
+import { AnimatedMetricValue } from "@/components/AnimatedMetricValue";
+import { KineticHeadline } from "@/components/KineticHeadline";
+import { Magnetic } from "@/components/Magnetic";
+import { SpotlightCard } from "@/components/SpotlightCard";
 
 export interface HeroMetric {
+  id?: string | null;
   value: string;
   label: string;
-  isAccent?: boolean;
+  detail?: string | null;
+  isAccent?: boolean | null;
 }
 
 interface HeroSectionProps {
+  eyebrow?: string | null;
   headline?: string | null;
   subheadline?: string | null;
   avatarUrl?: string | null;
   email?: string | null;
   metrics?: HeroMetric[] | null;
-}
-
-/**
- * Parses and formats any headline to include modern typographic hierarchy:
- * First words in bold sans-serif, and final key phrase in serif italic accent with a subtle accent underline.
- */
-function renderStyledHeadline(text?: string | null) {
-  if (!text) {
-    return (
-      <>
-        Systems built to{" "}
-        <span className="font-serif italic font-normal text-accent underline decoration-accent/40 decoration-wavy underline-offset-8 inline-block animate-pulse-subtle">
-          scale.
-        </span>
-      </>
-    );
-  }
-
-  const clean = text.trim();
-  const words = clean.split(/\s+/);
-
-  if (words.length > 1) {
-    const lastWord = words.pop()!;
-    const leading = words.join(" ");
-    return (
-      <>
-        {leading}{" "}
-        <span className="font-serif italic font-normal text-accent underline decoration-accent/40 decoration-wavy underline-offset-8 inline-block">
-          {lastWord.endsWith(".") ? lastWord : `${lastWord}.`}
-        </span>
-      </>
-    );
-  }
-
-  return clean.endsWith(".") ? clean : `${clean}.`;
+  availability?: {
+    showBadge?: boolean | null;
+    label?: string | null;
+    statusTone?: "emerald" | "accent" | "amber" | null;
+  } | null;
+  enableTopology?: boolean;
+  enableAnimations?: boolean;
 }
 
 /**
@@ -121,13 +101,18 @@ function renderHighlightedNarrative(text?: string | null) {
 }
 
 export function HeroSection({
+  eyebrow,
   headline,
   subheadline,
   avatarUrl,
   email,
   metrics,
+  availability,
+  enableTopology = true,
+  enableAnimations = true,
 }: HeroSectionProps) {
   const displayEmail = email || "vrajclerk04@gmail.com";
+  const displayEyebrow = eyebrow || "Python & Backend Systems Engineer";
 
   const defaultMetrics: HeroMetric[] = [
     { value: "800+", label: "Concurrent Load Tested (Locust)" },
@@ -137,17 +122,30 @@ export function HeroSection({
 
   const activeMetrics = metrics && metrics.length > 0 ? metrics : defaultMetrics;
 
+  const showAvailability = availability?.showBadge !== false;
+  const availabilityLabel =
+    availability?.label || "Active Software Developer • Python & Cloud Systems";
+  const toneColor =
+    availability?.statusTone === "amber"
+      ? "bg-amber-500"
+      : availability?.statusTone === "accent"
+      ? "bg-accent"
+      : "bg-emerald-500";
+
   return (
     <section className="relative overflow-hidden pt-6 pb-12 sm:pt-10 sm:pb-16 lg:py-20">
+      {/* Subtle Engineering Service Topology Background */}
+      <HeroTopologyMesh enabled={enableTopology} />
+
       {/* ---------------------------------------------------------------------
        * Fluid Ambient Glows with Hardware Acceleration
        * --------------------------------------------------------------------- */}
       <div
-        className="pointer-events-none absolute -top-12 left-1/4 -z-10 h-96 w-[520px] rounded-full bg-accent/12 blur-[100px] will-change-transform"
+        className="pointer-events-none absolute -top-12 left-1/4 -z-10 h-96 w-[520px] rounded-full bg-accent/12 blur-[100px]"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute top-40 right-10 -z-10 h-72 w-80 rounded-full bg-accent/6 blur-[80px] will-change-transform"
+        className="pointer-events-none absolute top-40 right-10 -z-10 h-72 w-80 rounded-full bg-accent-secondary/10 blur-[80px]"
         aria-hidden="true"
       />
 
@@ -159,25 +157,29 @@ export function HeroSection({
            * =================================================================== */}
           <div className="lg:col-span-7 text-left">
             
-            {/* Eyebrow / Kicker with Live Beacon */}
-            <div className="flex items-center gap-2.5 text-xs font-semibold tracking-wide text-foreground">
-              <span className="relative flex h-2 w-2 items-center justify-center">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-              </span>
-              <span className="text-accent font-bold uppercase tracking-wider text-[11px]">
-                Software Developer
-              </span>
-              <span className="text-border dark:text-white/20">•</span>
-              <span className="text-muted-foreground font-medium hidden sm:inline">
-                Python, FastAPI &amp; Cloud Systems
+            {/* Eyebrow / Kicker with Live Availability Indicator */}
+            <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold tracking-wide text-foreground">
+              {showAvailability && (
+                <span className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/80 dark:bg-card/60 px-3 py-1 backdrop-blur-md shadow-xs">
+                  <span className="relative flex h-2 w-2 items-center justify-center">
+                    <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${toneColor}`} />
+                    <span className={`relative inline-flex h-2 w-2 rounded-full ${toneColor}`} />
+                  </span>
+                  <span className="font-mono text-[11px] font-bold text-foreground">
+                    {availabilityLabel}
+                  </span>
+                </span>
+              )}
+              <span className="text-accent font-mono font-bold uppercase tracking-wider text-[11px]">
+                {displayEyebrow}
               </span>
             </div>
 
-            {/* Stylized Display Headline (LCP Candidate - Immediate Visible Paint) */}
-            <h1 className="mt-6 text-3xl sm:text-4xl md:text-5xl lg:text-[62px] font-extrabold tracking-tight text-foreground leading-[1.08] break-words text-balance">
-              {renderStyledHeadline(headline)}
-            </h1>
+            {/* Stylized Display Headline (LCP Candidate with Spring Word Cascade) */}
+            <KineticHeadline
+              text={headline || "Systems built to scale."}
+              enabled={enableAnimations}
+            />
 
             {/* Impact Narrative with Smart Highlights */}
             <p className="mt-5 sm:mt-6 text-sm sm:text-base md:text-lg leading-relaxed text-muted-foreground max-w-xl text-balance">
@@ -187,26 +189,37 @@ export function HeroSection({
             {/* Action Buttons & Bespoke Copy Email Chip */}
             <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center flex-wrap gap-3 sm:gap-4">
               
-              {/* Primary CTA Button with Shimmer Sweep */}
-              <Link
-                href="/projects"
-                className="group relative inline-flex items-center justify-center gap-2.5 rounded-full bg-accent px-6 sm:px-7 py-3 sm:py-3.5 text-sm font-bold text-accent-foreground shadow-md transition-all duration-300 hover:brightness-110 hover:shadow-xl hover:shadow-accent/30 hover:-translate-y-0.5 active:translate-y-0 overflow-hidden text-center"
-              >
-                <span
-                  className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full"
-                  aria-hidden="true"
-                />
-                <span>Explore Case Studies</span>
-                <svg
-                  className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  aria-hidden="true"
+              {/* Primary CTA Button with Magnetic Spring & Shimmer Sweep */}
+              <Magnetic enabled={enableAnimations} className="w-full sm:w-auto">
+                <Link
+                  href="/projects"
+                  className="w-full sm:w-auto group relative inline-flex items-center justify-center gap-2.5 rounded-full bg-accent px-6 sm:px-7 py-3 sm:py-3.5 text-sm font-bold text-accent-foreground shadow-md transition-all duration-300 hover:brightness-110 hover:shadow-xl hover:shadow-accent/30 active:translate-y-0 overflow-hidden text-center"
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                </svg>
+                  <span
+                    className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full"
+                    aria-hidden="true"
+                  />
+                  <span>Explore Case Studies</span>
+                  <svg
+                    className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    aria-hidden="true"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                  </svg>
+                </Link>
+              </Magnetic>
+
+              {/* Secondary CTA: Architecture Explorer */}
+              <Link
+                href="/#architecture"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-card px-5 sm:px-6 py-3 sm:py-3.5 text-sm font-semibold text-foreground transition-all duration-200 hover:border-accent hover:text-accent hover:bg-accent/5 hover:-translate-y-0.5 active:translate-y-0 text-center"
+              >
+                <span>System Architecture</span>
+                <span aria-hidden="true" className="text-muted-foreground text-xs">↓</span>
               </Link>
 
               {/* Secondary CTA: Resume */}
@@ -214,7 +227,7 @@ export function HeroSection({
                 href="/resume"
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-card px-5 sm:px-6 py-3 sm:py-3.5 text-sm font-semibold text-foreground transition-all duration-200 hover:border-accent hover:text-accent hover:bg-accent/5 hover:-translate-y-0.5 active:translate-y-0 text-center"
               >
-                <span>View Resume</span>
+                <span>Resume</span>
                 <svg
                   className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-200 group-hover:text-accent group-hover:translate-x-0.5"
                   fill="none"
@@ -299,8 +312,10 @@ export function HeroSection({
               {/* -------------------------------------------------------------
                * Dynamic Multi-Metric Dock Card
                * ------------------------------------------------------------- */}
-              <div
-                className="mt-4 w-full rounded-2xl border border-border/90 bg-card/95 p-3 sm:p-5 shadow-xl backdrop-blur-md transition-all duration-300 hover:border-accent/40"
+              <SpotlightCard
+                enableTilt={enableAnimations}
+                tiltMaxDeg={2.5}
+                className="mt-4 w-full rounded-2xl border border-border/90 bg-card/95 p-3 sm:p-5 shadow-xl backdrop-blur-md transition-colors duration-300 hover:border-accent/40 overflow-hidden"
               >
                 <div className="grid grid-cols-3 divide-x divide-border/60 text-center">
                   {activeMetrics.slice(0, 3).map((metric, idx) => (
@@ -310,7 +325,7 @@ export function HeroSection({
                           metric.isAccent ? "text-accent" : "text-foreground"
                         }`}
                       >
-                        {metric.value}
+                        <AnimatedMetricValue value={metric.value} animate={enableAnimations} />
                       </div>
                       <div className="text-[9px] sm:text-xs text-muted-foreground font-medium mt-0.5 sm:mt-1 leading-tight line-clamp-2">
                         {metric.label}
@@ -318,7 +333,7 @@ export function HeroSection({
                     </div>
                   ))}
                 </div>
-              </div>
+              </SpotlightCard>
 
             </div>
           </div>

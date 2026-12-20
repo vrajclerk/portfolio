@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import type { Project, Tag } from "@/payload-types";
 import { ProjectCard } from "@/components/ProjectCard";
+import { ProjectPreviewModal } from "@/components/ProjectPreviewModal";
 import { EmptyState } from "@/components/EmptyState";
 
 interface ProjectsFilterGridProps {
@@ -28,6 +29,7 @@ export function ProjectsFilterGrid({
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [visibleCount, setVisibleCount] = useState<number>(INITIAL_PAGE_SIZE);
   const [viewMode, setViewMode] = useState<"cards" | "compact">("cards");
+  const [previewProject, setPreviewProject] = useState<Project | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Global shortcut '/' to focus search input
@@ -45,10 +47,21 @@ export function ProjectsFilterGrid({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Reset pagination on filter or search change
-  useEffect(() => {
+  const handleTypeChange = (type: string) => {
+    setSelectedType(type);
     setVisibleCount(INITIAL_PAGE_SIZE);
-  }, [selectedType, searchQuery]);
+  };
+
+  const handleSearchChange = (query: string) => {
+    setSearchQuery(query);
+    setVisibleCount(INITIAL_PAGE_SIZE);
+  };
+
+  const handleReset = () => {
+    setSelectedType("all");
+    setSearchQuery("");
+    setVisibleCount(INITIAL_PAGE_SIZE);
+  };
 
   // Update URL without triggering server navigation
   useEffect(() => {
@@ -112,7 +125,7 @@ export function ProjectsFilterGrid({
               <button
                 key={tab.value}
                 type="button"
-                onClick={() => setSelectedType(tab.value)}
+                onClick={() => handleTypeChange(tab.value)}
                 className={`whitespace-nowrap rounded-xl px-3.5 py-2 sm:py-1.5 text-xs font-mono font-medium transition-all duration-200 cursor-pointer ${
                   isActive
                     ? "bg-foreground text-background font-bold shadow-xs scale-102"
@@ -136,7 +149,7 @@ export function ProjectsFilterGrid({
             ref={searchInputRef}
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Search projects or technologies..."
             className="w-full rounded-xl border border-border/80 bg-card/90 dark:bg-[#12161D]/90 py-2 sm:py-1.5 pl-9 pr-14 text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent transition-all backdrop-blur-md"
           />
@@ -148,7 +161,7 @@ export function ProjectsFilterGrid({
           {searchQuery && (
             <button
               type="button"
-              onClick={() => setSearchQuery("")}
+              onClick={() => handleSearchChange("")}
               className="absolute inset-y-0 right-7 flex items-center text-xs text-muted-foreground hover:text-foreground cursor-pointer px-1"
               aria-label="Clear search"
             >
@@ -168,10 +181,7 @@ export function ProjectsFilterGrid({
           {(selectedType !== "all" || searchQuery) && (
             <button
               type="button"
-              onClick={() => {
-                setSelectedType("all");
-                setSearchQuery("");
-              }}
+              onClick={handleReset}
               className="text-accent hover:underline cursor-pointer ml-1"
             >
               Reset
@@ -222,6 +232,7 @@ export function ProjectsFilterGrid({
               project={project}
               index={idx}
               compact={viewMode === "compact"}
+              onQuickPreview={setPreviewProject}
             />
           ))}
         </div>
@@ -230,10 +241,7 @@ export function ProjectsFilterGrid({
           title="No matching case studies"
           description={`No projects found matching "${searchQuery || selectedType}". Try adjusting your keywords or filter.`}
           actionLabel="Clear all filters"
-          onAction={() => {
-            setSelectedType("all");
-            setSearchQuery("");
-          }}
+          onAction={handleReset}
         />
       )}
 
@@ -250,6 +258,11 @@ export function ProjectsFilterGrid({
           </button>
         </div>
       )}
+
+      <ProjectPreviewModal
+        project={previewProject}
+        onClose={() => setPreviewProject(null)}
+      />
     </div>
   );
 }

@@ -440,6 +440,29 @@ export interface Project {
    */
   hidden?: boolean | null;
   displayOrder?: number | null;
+  /**
+   * Optional factual engineering metrics for this project showcase.
+   */
+  metrics?:
+    | {
+        value: string;
+        label: string;
+        context?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional JSON topology spec ({ title, nodes: [...], flows: [...] }) rendered on the case study page.
+   */
+  architectureDiagram?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   seo?: {
     title?: string | null;
     description?: string | null;
@@ -696,6 +719,15 @@ export interface ProjectsSelect<T extends boolean = true> {
   featured?: T;
   hidden?: T;
   displayOrder?: T;
+  metrics?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        context?: T;
+        id?: T;
+      };
+  architectureDiagram?: T;
   seo?:
     | T
     | {
@@ -794,6 +826,16 @@ export interface SiteSetting {
    * Optional public email address displayed on the site.
    */
   publicEmail?: string | null;
+  focusAreas?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  seoConfig?: {
+    titleTemplate?: string | null;
+    keywords?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -827,6 +869,38 @@ export interface Profile {
   } | null;
   profileImage?: (number | null) | Media;
   resumeFile?: (number | null) | Media;
+  availability?: {
+    statusLabel?: string | null;
+    noticePeriod?: string | null;
+    workMode?: string | null;
+    baseLocation?: string | null;
+    responseSla?: string | null;
+  };
+  /**
+   * Work experience, education, key projects, and milestones shown in the interactive timeline.
+   */
+  journey?:
+    | {
+        entryType: 'work' | 'education' | 'project' | 'milestone';
+        title: string;
+        organization: string;
+        location?: string | null;
+        period?: string | null;
+        startDate?: string | null;
+        endDate?: string | null;
+        current?: boolean | null;
+        summary?: string | null;
+        highlights?: string | null;
+        technologies?: string | null;
+        displayOrder?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  educationSummary?: {
+    degree?: string | null;
+    status?: string | null;
+    coursework?: string | null;
+  };
   experience?:
     | {
         organization: string;
@@ -868,8 +942,26 @@ export interface Profile {
  */
 export interface HomepageSetting {
   id: number;
+  heroEyebrow?: string | null;
   heroHeadline?: string | null;
   heroSubheadline?: string | null;
+  heroAvailability?: {
+    showBadge?: boolean | null;
+    label?: string | null;
+    statusTone?: ('emerald' | 'accent' | 'amber') | null;
+  };
+  /**
+   * Verified engineering metrics displayed in the Hero and Metrics strip.
+   */
+  heroMetrics?:
+    | {
+        value: string;
+        label: string;
+        detail?: string | null;
+        isAccent?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Select up to 6 projects to spotlight on the homepage.
    */
@@ -879,10 +971,64 @@ export interface HomepageSetting {
    */
   featuredPosts?: (number | Post)[] | null;
   sectionsVisibility?: {
+    showMetrics?: boolean | null;
     showProjects?: boolean | null;
+    showArchitecture?: boolean | null;
+    showJourney?: boolean | null;
     showPosts?: boolean | null;
     showSkills?: boolean | null;
     showContact?: boolean | null;
+  };
+  /**
+   * Reorder homepage sections, toggle visibility, and customize headings/descriptions without code changes.
+   */
+  sectionManager?:
+    | {
+        sectionKey: 'metrics' | 'projects' | 'architecture' | 'skills' | 'journey' | 'posts' | 'contact';
+        enabled?: boolean | null;
+        displayOrder?: number | null;
+        eyebrow?: string | null;
+        heading?: string | null;
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Interactive stack layers showing technologies, production usage, and related projects.
+   */
+  architectureLayers?:
+    | {
+        layerKey: string;
+        title: string;
+        subtitle?: string | null;
+        purpose: string;
+        productionUsage?: string | null;
+        technologies: string;
+        relatedProjectSlugs?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Centralized controls for portfolio transitions, scroll reveals, and ambient effects.
+   */
+  animationConfig?: {
+    enabled?: boolean | null;
+    intensity?: ('subtle' | 'balanced' | 'expressive') | null;
+    speed?: ('fast' | 'normal' | 'slow') | null;
+    enableScrollReveals?: boolean | null;
+    enableHoverEffects?: boolean | null;
+    enableBackgroundTopology?: boolean | null;
+    enableCustomCursor?: boolean | null;
+  };
+  /**
+   * Centralized theme tokens and surface styling overrides.
+   */
+  themeConfig?: {
+    defaultMode?: ('dark' | 'light') | null;
+    lightAccent?: string | null;
+    darkAccent?: string | null;
+    surfaceStyle?: ('glass' | 'crisp') | null;
+    fontPreset?: ('geist-fraunces' | 'technical-mono') | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -904,6 +1050,18 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         id?: T;
       };
   publicEmail?: T;
+  focusAreas?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  seoConfig?:
+    | T
+    | {
+        titleTemplate?: T;
+        keywords?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -917,6 +1075,39 @@ export interface ProfileSelect<T extends boolean = true> {
   shortBio?: T;
   profileImage?: T;
   resumeFile?: T;
+  availability?:
+    | T
+    | {
+        statusLabel?: T;
+        noticePeriod?: T;
+        workMode?: T;
+        baseLocation?: T;
+        responseSla?: T;
+      };
+  journey?:
+    | T
+    | {
+        entryType?: T;
+        title?: T;
+        organization?: T;
+        location?: T;
+        period?: T;
+        startDate?: T;
+        endDate?: T;
+        current?: T;
+        summary?: T;
+        highlights?: T;
+        technologies?: T;
+        displayOrder?: T;
+        id?: T;
+      };
+  educationSummary?:
+    | T
+    | {
+        degree?: T;
+        status?: T;
+        coursework?: T;
+      };
   experience?:
     | T
     | {
@@ -957,17 +1148,80 @@ export interface ProfileSelect<T extends boolean = true> {
  * via the `definition` "homepage-settings_select".
  */
 export interface HomepageSettingsSelect<T extends boolean = true> {
+  heroEyebrow?: T;
   heroHeadline?: T;
   heroSubheadline?: T;
+  heroAvailability?:
+    | T
+    | {
+        showBadge?: T;
+        label?: T;
+        statusTone?: T;
+      };
+  heroMetrics?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        detail?: T;
+        isAccent?: T;
+        id?: T;
+      };
   featuredProjects?: T;
   featuredPosts?: T;
   sectionsVisibility?:
     | T
     | {
+        showMetrics?: T;
         showProjects?: T;
+        showArchitecture?: T;
+        showJourney?: T;
         showPosts?: T;
         showSkills?: T;
         showContact?: T;
+      };
+  sectionManager?:
+    | T
+    | {
+        sectionKey?: T;
+        enabled?: T;
+        displayOrder?: T;
+        eyebrow?: T;
+        heading?: T;
+        description?: T;
+        id?: T;
+      };
+  architectureLayers?:
+    | T
+    | {
+        layerKey?: T;
+        title?: T;
+        subtitle?: T;
+        purpose?: T;
+        productionUsage?: T;
+        technologies?: T;
+        relatedProjectSlugs?: T;
+        id?: T;
+      };
+  animationConfig?:
+    | T
+    | {
+        enabled?: T;
+        intensity?: T;
+        speed?: T;
+        enableScrollReveals?: T;
+        enableHoverEffects?: T;
+        enableBackgroundTopology?: T;
+        enableCustomCursor?: T;
+      };
+  themeConfig?:
+    | T
+    | {
+        defaultMode?: T;
+        lightAccent?: T;
+        darkAccent?: T;
+        surfaceStyle?: T;
+        fontPreset?: T;
       };
   updatedAt?: T;
   createdAt?: T;

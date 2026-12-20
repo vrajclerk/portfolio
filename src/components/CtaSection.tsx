@@ -1,17 +1,28 @@
 import React from "react";
 import Link from "next/link";
 import { CtaCopyButton } from "@/components/CtaCopyButton";
+import { Magnetic } from "@/components/Magnetic";
 
 interface CtaSectionProps {
   email?: string;
+  eyebrow?: string;
   headline?: React.ReactNode;
   subheadline?: string;
+  statusLabel?: string;
+  noticePeriod?: string;
+  baseLocation?: string;
+  socialLinks?: Array<{ label: string; url: string }>;
 }
 
 export function CtaSection({
   email = "vrajclerk04@gmail.com",
+  eyebrow = "Backend & Cloud Systems Engineer",
   headline,
   subheadline = "Bringing production experience in Python, FastAPI, AWS, and distributed backend systems. Always interested in discussing technical architectures, engineering challenges, and impactful opportunities.",
+  statusLabel = "Active Software Developer",
+  noticePeriod = "2 Months",
+  baseLocation = "Surat / Ahmedabad, IN",
+  socialLinks = [],
 }: CtaSectionProps) {
 
   return (
@@ -54,7 +65,7 @@ export function CtaSection({
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
             </span>
-            <span>Backend &amp; Cloud Systems Engineer</span>
+            <span>{eyebrow}</span>
           </div>
 
           {/* Headline with Fraunces Serif Italic Accent */}
@@ -77,22 +88,24 @@ export function CtaSection({
           {/* Primary Action Buttons */}
           <div className="mt-7 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
             {/* Primary Action: Discuss an Open Role */}
-            <Link
-              href="/contact"
-              className="group relative inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 sm:px-8 py-3.5 text-sm font-bold text-accent-foreground shadow-md transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-accent/30 active:scale-[0.98] overflow-hidden text-center"
-            >
-              <span
-                aria-hidden="true"
-                className="absolute inset-0 w-3/5 h-full bg-linear-to-r from-transparent via-white/35 to-transparent -skew-x-20 animate-shimmer-sweep pointer-events-none"
-              />
-              <span>Start a Conversation</span>
-              <span
-                aria-hidden="true"
-                className="transition-transform duration-200 group-hover:translate-x-1"
+            <Magnetic className="w-full sm:w-auto">
+              <Link
+                href="/contact"
+                className="w-full sm:w-auto group relative inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 sm:px-8 py-3.5 text-sm font-bold text-accent-foreground shadow-md transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-accent/30 active:scale-[0.98] overflow-hidden text-center"
               >
-                →
-              </span>
-            </Link>
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 w-3/5 h-full bg-linear-to-r from-transparent via-white/35 to-transparent -skew-x-20 animate-shimmer-sweep pointer-events-none"
+                />
+                <span>Start a Conversation</span>
+                <span
+                  aria-hidden="true"
+                  className="transition-transform duration-200 group-hover:translate-x-1"
+                >
+                  →
+                </span>
+              </Link>
+            </Magnetic>
 
             {/* Secondary Action: View Resume & Background */}
             <Link
@@ -104,29 +117,41 @@ export function CtaSection({
             </Link>
           </div>
 
-          {/* Embedded Interactive Quick Email Copy Chip */}
-          <div className="mt-6 flex justify-center">
+          {/* Embedded Interactive Quick Email Copy Chip + Social Channels */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
             <CtaCopyButton email={email} />
+            {socialLinks.map((link) => (
+              <a
+                key={link.url}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card/70 px-3.5 py-2 font-mono text-xs font-medium text-foreground transition-all hover:border-accent hover:text-accent hover:-translate-y-0.5"
+              >
+                <span>{link.label}</span>
+                <span aria-hidden="true" className="text-[10px]">↗</span>
+              </a>
+            ))}
           </div>
 
           {/* Bottom Trust & Telemetry Matrix */}
           <div className="mt-10 pt-6 border-t border-border/60 dark:border-white/10 flex flex-wrap items-center justify-center gap-3 sm:gap-6 font-mono text-[11px] text-muted-foreground text-center">
             <div className="inline-flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
               <span>
-                Focus: <strong className="text-foreground">Backend &amp; Cloud Systems</strong>
+                Status: <strong className="text-foreground">{statusLabel}</strong>
               </span>
             </div>
             <div className="inline-flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
               <span>
-                Notice Period: <strong className="text-foreground">2 Months</strong>
+                Notice Period: <strong className="text-foreground">{noticePeriod}</strong>
               </span>
             </div>
             <div className="inline-flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
               <span>
-                Location: <strong className="text-foreground">Surat / Ahmedabad, IN</strong>
+                Location: <strong className="text-foreground">{baseLocation}</strong>
               </span>
             </div>
           </div>
