@@ -15,6 +15,7 @@ import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { MotionProvider } from "@/components/MotionProvider";
+import { PortfolioBackground, type BackgroundStyle } from "@/components/PortfolioBackground";
 import { CustomCursor } from "@/components/CustomCursor";
 import { TerminalDrawer } from "@/components/TerminalDrawer";
 import { CommandPalette } from "@/components/CommandPalette";
@@ -145,6 +146,13 @@ export default async function FrontendLayout({
   const animConfig = homepageSettings.animationConfig;
   const motionAttr = animConfig?.enabled === false ? "disabled" : "enabled";
   const speedAttr = animConfig?.speed || "normal";
+  const intensityAttr = animConfig?.intensity || "balanced";
+  const backgroundStyle = (homepageSettings.themeConfig?.backgroundStyle ||
+    "aurora") as BackgroundStyle;
+  const defaultThemeMode =
+    homepageSettings.themeConfig?.defaultMode === "light" ? "light" : "dark";
+  const enableBackgroundAnimation =
+    animConfig?.enabled !== false && animConfig?.enableBackgroundTopology !== false;
   const enableCustomCursor =
     animConfig?.enabled !== false && animConfig?.enableCustomCursor !== false;
 
@@ -216,20 +224,22 @@ export default async function FrontendLayout({
   return (
     <html
       lang="en"
-      className="dark h-full"
-      data-theme="dark"
+      className={defaultThemeMode === "light" ? "h-full" : "dark h-full"}
+      data-theme={defaultThemeMode}
+      data-bg-style={backgroundStyle}
       data-motion={motionAttr}
       data-motion-speed={speedAttr}
+      data-motion-intensity={intensityAttr}
       suppressHydrationWarning
     >
       <head>
         {accentOverrideCss && (
           <style dangerouslySetInnerHTML={{ __html: accentOverrideCss }} />
         )}
-        {/* Inline script to prevent theme flash; dark theme is default */}
+        {/* Inline script to prevent theme flash; falls back to CMS defaultMode */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=localStorage.getItem('theme');if(s==='light'){document.documentElement.classList.remove('dark');document.documentElement.setAttribute('data-theme','light');}else{document.documentElement.classList.add('dark');document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();`,
+            __html: `(function(){try{var d=${JSON.stringify(defaultThemeMode)};var s=localStorage.getItem('theme');var m=s==='light'||s==='dark'?s:d;if(m==='light'){document.documentElement.classList.remove('dark');document.documentElement.setAttribute('data-theme','light');}else{document.documentElement.classList.add('dark');document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();`,
           }}
         />
       </head>
@@ -265,23 +275,30 @@ export default async function FrontendLayout({
             Skip to main content
           </a>
 
-          <div className="flex min-h-screen flex-col bg-background text-foreground">
-            <Suspense fallback={<div className="h-16 w-full border-b border-border/70" />}>
-              <Header
-                siteName={siteSettings.siteName}
+          <div className="relative flex min-h-screen flex-col bg-background text-foreground isolate">
+            <PortfolioBackground
+              styleMode={backgroundStyle}
+              intensity={intensityAttr}
+              enabled={enableBackgroundAnimation}
+            />
+            <div className="relative z-10 flex min-h-screen flex-col">
+              <Suspense fallback={<div className="h-16 w-full border-b border-border/70" />}>
+                <Header
+                  siteName={siteSettings.siteName}
+                  showProjects={showProjects}
+                  showBlog={showBlog}
+                />
+              </Suspense>
+              <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+                {children}
+              </main>
+              <Footer
+                siteSettings={siteSettings}
+                statusLabel={profile.availability?.statusLabel}
                 showProjects={showProjects}
                 showBlog={showBlog}
               />
-            </Suspense>
-            <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-              {children}
-            </main>
-            <Footer
-              siteSettings={siteSettings}
-              statusLabel={profile.availability?.statusLabel}
-              showProjects={showProjects}
-              showBlog={showBlog}
-            />
+            </div>
           </div>
         </MotionProvider>
       </body>

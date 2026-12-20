@@ -368,6 +368,46 @@ export const HomepageSettings: GlobalConfig = {
           ],
         },
         {
+          name: "backgroundStyle",
+          type: "select",
+          label: "Background Atmosphere Style",
+          defaultValue: "aurora",
+          admin: {
+            description:
+              "Select which interactive background experience to render site-wide (Concepts 2, 3, 4, 6, 7, 9).",
+          },
+          options: [
+            {
+              label: "Concept 3 — Atmospheric Edge & Glass Horizon",
+              value: "aurora",
+            },
+            {
+              label: "Concept 6 — Axonometric Glass Slabs (3D Planes)",
+              value: "isometric",
+            },
+            {
+              label: "Concept 7 — Latency Topographic Contours",
+              value: "contours",
+            },
+            {
+              label: "Concept 4 — Data-Flow Circuit Bus (SVG Rails)",
+              value: "circuit",
+            },
+            {
+              label: "Concept 2 — Connected Topology Mesh (Nodes)",
+              value: "nodes",
+            },
+            {
+              label: "Concept 9 — Precision Dot-Matrix Pinboard",
+              value: "dotmatrix",
+            },
+            {
+              label: "Minimal Solid (Flat Background)",
+              value: "minimal",
+            },
+          ],
+        },
+        {
           name: "lightAccent",
           type: "text",
           label: "Light Mode Accent Hex",

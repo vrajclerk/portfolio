@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-bg-mode="isometric" data-intensity="balanced">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Next-Wave Background Prototypes (Concepts 6–9) — Vraj Clerk</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&family=Geist+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0E1013;
+      --fg: #FFFFFF;
+      --muted: #161A22;
+      --muted-fg: #9BA3AF;
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: #2D333F;
+      --card: rgba(22, 26, 34, 0.74);
+      --accent: #FF6B00;
+      --accent-rgb: 255, 107, 0;
+      --accent-2: #38BDF8;
+      --accent-2-rgb: 56, 189, 248;
+      --accent-fg: #0E1013;
+      --emerald: #10B981;
+      --glass-hud: rgba(14, 16, 19, 0.88);
+      --shadow-card: 0 20px 50px -18px rgba(0, 0, 0, 0.75);
+      --intensity-mult: 1;
+      --scroll-progress: 0;
+      --mx: 50vw;
+      --my: 35vh;
+    }
+
+    html[data-theme="light"] {
+      --bg: #F8FAFC;
+      --fg: #0F172A;
+      --muted: #F1F5F9;
+      --muted-fg: #475569;
+      --border: rgba(15, 23, 42, 0.11);
+      --border-strong: #CBD5E1;
+      --card: rgba(255, 255, 255, 0.84);
+      --accent: #1D4ED8;
+      --accent-rgb: 29, 78, 216;
+      --accent-2: #0284C7;
+      --accent-2-rgb: 2, 132, 199;
+      --accent-fg: #FFFFFF;
+      --emerald: #059669;
+      --glass-hud: rgba(255, 255, 255, 0.9);
+      --shadow-card: 0 18px 42px -16px rgba(15, 23, 42, 0.12);
+    }
+
+    html[data-intensity="subtle"] { --intensity-mult: 0.65; }
+    html[data-intensity="balanced"] { --intensity-mult: 1; }
+    html[data-intensity="expressive"] { --intensity-mult: 1.4; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: clip;
+      position: relative;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .mono { font-family: 'Geist Mono', ui-monospace, monospace; }
+    .serif-italic { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-weight: 400; }
+
+    html.reduced-motion *,
+    html.reduced-motion *::before,
+    html.reduced-motion *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* =====================================================================
+     * BACKGROUND STAGE (4 FRESH CONCEPTS BEYOND GRID/NODES/AURORA/CIRCUIT)
+     * ===================================================================== */
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .bg-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+
+    /* Shared ultra-subtle tactile grain */
+    .bg-grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+    }
+    html[data-theme="light"] .bg-grain { opacity: 0.02; mix-blend-mode: multiply; }
+
+    /* ---------------------------------------------------------------------
+     * CONCEPT 6: AXONOMETRIC GLASS SLABS (3D ARCHITECTURAL PLANES)
+     * --------------------------------------------------------------------- */
+    html[data-bg-mode="isometric"] .layer-isometric { opacity: 1; }
+
+    .iso-scene {
+      position: absolute;
+      inset: 0;
+      perspective: 1400px;
+      overflow: hidden;
+    }
+
+    .iso-ambient {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(50% 45% at 78% 18%, rgba(var(--accent-rgb), 0.11) 0%, transparent 72%),
+        radial-gradient(48% 42% at 15% 80%, rgba(var(--accent-2-rgb), 0.09) 0%, transparent 72%);
+    }
+
+    .iso-plane {
+      position: absolute;
+      border-radius: 28px;
+      border: 1px solid var(--border-strong);
+      background: linear-gradient(
+        135deg,
+        rgba(var(--accent-rgb), 0.045) 0%,
+        rgba(var(--accent-2-rgb), 0.03) 50%,
+        transparent 100%
+      );
+      will-change: transform;
+      opacity: calc(0.85 * var(--intensity-mult));
+    }
+
+    html[data-theme="light"] .iso-plane {
+      background: linear-gradient(
+        135deg,
+        rgba(var(--accent-rgb), 0.05) 0%,
+        rgba(255, 255, 255, 0.55) 55%,
+        rgba(var(--accent-2-rgb), 0.04) 100%
+      );
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+
+    .iso-plane::before {
+      content: attr(data-tag);
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      font-family: 'Geist Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--muted-fg);
+      opacity: 0.55;
+    }
+
+    .iso-p1 {
+      width: 520px;
+      height: 360px;
+      top: 6%;
+      right: -8%;
+      transform: rotateX(56deg) rotateZ(-34deg) translate3d(0, calc(var(--scroll-progress) * -90px), 0);
+    }
+    .iso-p2 {
+      width: 480px;
+      height: 340px;
+      top: 15%;
+      right: -5%;
+      border-color: rgba(var(--accent-rgb), 0.32);
+      transform: rotateX(56deg) rotateZ(-34deg) translate3d(0, calc(var(--scroll-progress) * -45px), -60px);
+    }
+    .iso-p3 {
+      width: 560px;
+      height: 380px;
+      bottom: 4%;
+      left: -12%;
+      border-color: rgba(var(--accent-2-rgb), 0.28);
+      transform: rotateX(58deg) rotateZ(28deg) translate3d(0, calc(var(--scroll-progress) * 70px), 0);
+    }
+
+    /* ---------------------------------------------------------------------
+     * CONCEPT 7: TOPOGRAPHIC LATENCY CONTOURS (ELEVATION MAP)
+     * --------------------------------------------------------------------- */
+    html[data-bg-mode="contours"] .layer-contours { opacity: 1; }
+
+    .contour-svg {
+      width: 112%;
+      height: 112%;
+      position: absolute;
+      top: -6%;
+      left: -6%;
+      transform: translate3d(0, calc(var(--scroll-progress) * -40px), 0);
+      opacity: calc(0.85 * var(--intensity-mult));
+    }
+
+    .contour-line {
+      fill: none;
+      stroke: var(--border-strong);
+      stroke-width: 1.1;
+      opacity: 0.55;
+    }
+    .contour-line.accent {
+      stroke: var(--accent);
+      opacity: 0.32;
+      stroke-dasharray: 10 6;
+      animation: contourDrift 26s linear infinite;
+    }
+    .contour-line.cyan {
+      stroke: var(--accent-2);
+      opacity: 0.26;
+    }
+
+    @keyframes contourDrift {
+      to { stroke-dashoffset: -160; }
+    }
+
+    /* ---------------------------------------------------------------------
+     * CONCEPT 8: HARMONIC WAVEFRONT & ACOUSTIC STRATA
+     * --------------------------------------------------------------------- */
+    html[data-bg-mode="wavefront"] .layer-wavefront { opacity: 1; }
+
+    .wave-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      opacity: calc(0.95 * var(--intensity-mult));
+    }
+
+    .wave-path {
+      fill: none;
+      stroke: var(--border-strong);
+      stroke-width: 1.1;
+      opacity: 0.48;
+      animation: waveSway 14s ease-in-out infinite alternate;
+      transform-origin: center;
+    }
+    .wave-path.w-accent {
+      stroke: var(--accent);
+      opacity: 0.32;
+      animation-duration: 18s;
+      animation-delay: -5s;
+    }
+    .wave-path.w-cyan {
+      stroke: var(--accent-2);
+      opacity: 0.28;
+      animation-duration: 21s;
+      animation-delay: -9s;
+    }
+
+    @keyframes waveSway {
+      0% { transform: translateY(-10px) scaleY(0.96); }
+      100% { transform: translateY(14px) scaleY(1.05); }
+    }
+
+    /* ---------------------------------------------------------------------
+     * CONCEPT 9: REACTIVE DOT-MATRIX PINBOARD (CANVAS)
+     * --------------------------------------------------------------------- */
+    html[data-bg-mode="dotmatrix"] .layer-dotmatrix { opacity: 1; }
+
+    #dotMatrixCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* =====================================================================
+     * FLOATING PROTOTYPE EVALUATION HUD
+     * ===================================================================== */
+    .studio-hud {
+      position: sticky;
+      top: 12px;
+      z-index: 60;
+      max-width: 1180px;
+      margin: 12px auto 0;
+      padding: 0 14px;
+    }
+
+    .hud-shell {
+      background: var(--glass-hud);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hud-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hud-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .hud-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--muted);
+      color: var(--fg);
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      transition: all 0.18s ease;
+    }
+    .hud-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .hud-btn.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+
+    .mode-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mode-btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted-fg);
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 10px;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mode-btn:hover { color: var(--fg); border-color: var(--border-strong); background: var(--muted); }
+    .mode-btn.active {
+      color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.12);
+      border-color: rgba(var(--accent-rgb), 0.55);
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+     * REPRESENTATIVE PORTFOLIO TESTBED
+     * ===================================================================== */
+    .page-shell {
+      position: relative;
+      z-index: 10;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 18px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    .concept-brief {
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      border-radius: 18px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .eyebrow {
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      display: inline-block;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 36px;
+      align-items: center;
+      padding: 12px 0;
+    }
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      padding: 5px 12px;
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .hero-h1 {
+      font-size: clamp(2.1rem, 4.8vw, 3.65rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.028em;
+      margin-bottom: 18px;
+    }
+
+    .hero-accent {
+      color: var(--accent);
+      text-decoration: underline;
+      text-decoration-style: wavy;
+      text-decoration-color: rgba(var(--accent-rgb), 0.45);
+      text-underline-offset: 8px;
+    }
+
+    .hero-copy {
+      color: var(--muted-fg);
+      font-size: 16px;
+      max-width: 580px;
+      margin-bottom: 26px;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border: none;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 12px 26px -10px rgba(var(--accent-rgb), 0.55);
+    }
+
+    .btn-secondary {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 12px 20px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .hero-plate {
+      border-radius: 26px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .metric-dock {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      text-align: center;
+    }
+
+    .metric-val { font-family: 'Geist Mono', monospace; font-size: 1.25rem; font-weight: 800; }
+    .metric-val.accent { color: var(--accent); }
+    .metric-lbl { font-size: 11px; color: var(--muted-fg); margin-top: 2px; }
+
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+      position: relative;
+    }
+    .sec-head::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 140px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), transparent);
+    }
+    .sec-head h2 { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 900px) {
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+
+    .glass-card {
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(var(--accent-rgb), 0.06);
+    }
+
+    .cta-card {
+      border-radius: 30px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      backdrop-filter: blur(20px);
+      padding: 40px 26px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted-fg);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       PERSISTENT BACKGROUND STAGE (CONCEPTS 6–9)
+       ===================================================================== -->
+  <div class="bg-stage" aria-hidden="true">
+
+    <!-- CONCEPT 6: AXONOMETRIC GLASS SLABS -->
+    <div class="bg-layer layer-isometric">
+      <div class="iso-scene">
+        <div class="iso-ambient"></div>
+        <div class="iso-plane iso-p1" data-tag="LAYER 01 // API INGRESS PLANE"></div>
+        <div class="iso-plane iso-p2" data-tag="LAYER 02 // COMPUTE & QUEUE"></div>
+        <div class="iso-plane iso-p3" data-tag="LAYER 03 // STORAGE & SEARCH"></div>
+      </div>
+    </div>
+
+    <!-- CONCEPT 7: TOPOGRAPHIC LATENCY CONTOURS -->
+    <div class="bg-layer layer-contours">
+      <svg class="contour-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+        <!-- Upper-right latency mountain -->
+        <ellipse class="contour-line" cx="1160" cy="180" rx="520" ry="260" transform="rotate(-14 1160 180)" />
+        <ellipse class="contour-line accent" cx="1160" cy="180" rx="410" ry="200" transform="rotate(-14 1160 180)" />
+        <ellipse class="contour-line" cx="1160" cy="180" rx="300" ry="145" transform="rotate(-14 1160 180)" />
+        <ellipse class="contour-line cyan" cx="1160" cy="180" rx="190" ry="90" transform="rotate(-14 1160 180)" />
+        <ellipse class="contour-line" cx="1160" cy="180" rx="95" ry="44" transform="rotate(-14 1160 180)" />
+
+        <!-- Lower-left contour basin -->
+        <ellipse class="contour-line" cx="240" cy="740" rx="540" ry="250" transform="rotate(18 240 740)" />
+        <ellipse class="contour-line cyan" cx="240" cy="740" rx="420" ry="190" transform="rotate(18 240 740)" />
+        <ellipse class="contour-line" cx="240" cy="740" rx="300" ry="130" transform="rotate(18 240 740)" />
+        <ellipse class="contour-line accent" cx="240" cy="740" rx="185" ry="78" transform="rotate(18 240 740)" />
+
+        <text x="980" y="64" fill="var(--muted-fg)" opacity="0.55" font-family="Geist Mono, monospace" font-size="11">LATENCY CONTOUR // p50 → p99.9</text>
+        <text x="48" y="852" fill="var(--muted-fg)" opacity="0.55" font-family="Geist Mono, monospace" font-size="11">THROUGHPUT BASIN // 800+ RPS</text>
+      </svg>
+    </div>
+
+    <!-- CONCEPT 8: HARMONIC WAVEFRONT & ACOUSTIC STRATA -->
+    <div class="bg-layer layer-wavefront">
+      <svg class="wave-svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <path class="wave-path" d="M -60 140 Q 320 60 720 150 T 1500 130" />
+        <path class="wave-path w-cyan" d="M -60 175 Q 340 245 720 170 T 1500 190" />
+        <path class="wave-path" d="M -60 215 Q 360 120 720 220 T 1500 205" />
+
+        <path class="wave-path w-accent" d="M -60 470 Q 380 390 740 480 T 1500 450" />
+        <path class="wave-path" d="M -60 510 Q 360 590 740 500 T 1500 520" />
+
+        <path class="wave-path w-cyan" d="M -60 740 Q 350 660 730 755 T 1500 725" />
+        <path class="wave-path" d="M -60 785 Q 370 845 730 780 T 1500 805" />
+      </svg>
+    </div>
+
+    <!-- CONCEPT 9: REACTIVE DOT-MATRIX PINBOARD (CANVAS) -->
+    <div class="bg-layer layer-dotmatrix">
+      <canvas id="dotMatrixCanvas"></canvas>
+    </div>
+
+    <div class="bg-grain"></div>
+  </div>
+
+  <!-- =====================================================================
+       EVALUATION STUDIO HUD
+       ===================================================================== -->
+  <header class="studio-hud">
+    <div class="hud-shell">
+      <div class="hud-top">
+        <div class="hud-title">
+          <span class="hud-dot"></span>
+          <span>Alternative Background Concepts (6–9)</span>
+          <span class="mono" style="color: var(--muted-fg); font-weight: 500;">• Vraj Clerk</span>
+        </div>
+
+        <div class="hud-controls">
+          <button type="button" class="hud-btn" data-intensity="subtle">Subtle</button>
+          <button type="button" class="hud-btn active" data-intensity="balanced">Balanced</button>
+          <button type="button" class="hud-btn" data-intensity="expressive">Expressive</button>
+          <button type="button" class="hud-btn" id="motionToggleBtn">Motion: ON</button>
+          <button type="button" class="hud-btn" id="themeToggleBtn">☀ Light Theme</button>
+        </div>
+      </div>
+
+      <div class="mode-pills" role="tablist" aria-label="Alternative background concepts">
+        <button type="button" class="mode-btn active" data-mode="isometric">
+          <span>◇</span> Concept 6: Axonometric Glass Slabs
+        </button>
+        <button type="button" class="mode-btn" data-mode="contours">
+          <span>◎</span> Concept 7: Latency Topographic Contours
+        </button>
+        <button type="button" class="mode-btn" data-mode="wavefront">
+          <span>≈</span> Concept 8: Harmonic Wavefront Strata
+        </button>
+        <button type="button" class="mode-btn" data-mode="dotmatrix">
+          <span>⠿</span> Concept 9: Precision Dot-Matrix Pinboard
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       REPRESENTATIVE PORTFOLIO SCROLL TESTBED
+       ===================================================================== -->
+  <main class="page-shell">
+
+    <section class="concept-brief" aria-live="polite">
+      <div>
+        <span class="eyebrow" id="conceptTag">CONCEPT 6 • AXONOMETRIC GLASS SLABS</span>
+        <h2 id="conceptTitle" style="font-size: 1.15rem; margin-top: 3px;">
+          3D-Projected Architectural System Planes
+        </h2>
+        <p id="conceptDesc" style="font-size: 13px; color: var(--muted-fg); margin-top: 4px; max-width: 780px;">
+          Zero grids, particles, or blurs: architectural planes projected in subtle 3D perspective shift smoothly at different depths while scrolling, framed cleanly around the reading area.
+        </p>
+      </div>
+      <div class="mono" id="conceptCost" style="font-size: 11px; color: var(--emerald); font-weight: 700;">
+        TECH: Pure CSS 3D Perspective + Scroll Offset
+      </div>
+    </section>
+
+    <section class="hero-grid">
+      <div>
+        <div class="status-pill">
+          <span style="width: 7px; height: 7px; border-radius: 50%; background: var(--emerald);"></span>
+          <span>Production Backend &amp; Cloud Systems</span>
+        </div>
+
+        <h1 class="hero-h1">
+          Python &amp; Backend Systems <span class="serif-italic hero-accent">Engineer.</span>
+        </h1>
+
+        <p class="hero-copy">
+          Explore these 4 completely different visual metaphors—3D architectural planes, latency contour topography, optical harmonic waves, and Dieter Rams-inspired dot-matrix waves.
+        </p>
+
+        <div class="btn-row">
+          <button type="button" class="btn-primary">Explore Case Studies →</button>
+          <button type="button" class="btn-secondary">System Architecture ↓</button>
+        </div>
+      </div>
+
+      <div class="hero-plate">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span class="mono" style="font-size: 11px; font-weight: 700; color: var(--accent);">SYSTEM.NODE // ALT-V2</span>
+          <span class="mono" style="font-size: 11px; color: var(--emerald);">● READABILITY CHECK</span>
+        </div>
+        <p style="font-size: 13px; color: var(--muted-fg);">
+          Move your pointer across the viewport (especially on Concept 9 Dot-Matrix) and scroll down to inspect how parallax &amp; texture feel in both Dark and Light modes.
+        </p>
+        <div class="metric-dock">
+          <div>
+            <div class="metric-val">800+</div>
+            <div class="metric-lbl">Locust Load Users</div>
+          </div>
+          <div>
+            <div class="metric-val">&lt; 100ms</div>
+            <div class="metric-lbl">Query Latency</div>
+          </div>
+          <div>
+            <div class="metric-val accent">₹0/mo</div>
+            <div class="metric-lbl">Serverless Stack</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow">Case Studies</span>
+          <h2>Featured Engineering Projects</h2>
+        </div>
+        <span class="mono" style="font-size: 12px; color: var(--accent);">Evaluate visual calm vs card pop ↓</span>
+      </div>
+
+      <div class="cards-grid">
+        <article class="glass-card">
+          <div>
+            <span class="eyebrow">01 • Professional</span>
+            <h3 style="font-size: 1.15rem; margin: 6px 0 8px;">Master-Child Material Architecture &amp; OpenSearch</h3>
+            <p style="font-size: 13px; color: var(--muted-fg);">
+              Migrated monolithic catalog entities to a hierarchical schema synced via DynamoDB Streams CDC and reusable Python query builders.
+            </p>
+          </div>
+          <div class="tag-row">
+            <span class="tag">Python</span>
+            <span class="tag">OpenSearch</span>
+            <span class="tag">DynamoDB</span>
+          </div>
+        </article>
+
+        <article class="glass-card">
+          <div>
+            <span class="eyebrow">02 • High Concurrency</span>
+            <h3 style="font-size: 1.15rem; margin: 6px 0 8px;">Pickleball Matchmaking &amp; Ranking Engine</h3>
+            <p style="font-size: 13px; color: var(--muted-fg);">
+              Sustained 800+ concurrent Locust virtual users by decoupling heavy leaderboard calculations into async background workers.
+            </p>
+          </div>
+          <div class="tag-row">
+            <span class="tag">FastAPI</span>
+            <span class="tag">PostgreSQL</span>
+            <span class="tag">Locust</span>
+          </div>
+        </article>
+
+        <article class="glass-card">
+          <div>
+            <span class="eyebrow">03 • Monolith &amp; CMS</span>
+            <h3 style="font-size: 1.15rem; margin: 6px 0 8px;">Portfolio &amp; Payload CMS 3 Architecture</h3>
+            <p style="font-size: 13px; color: var(--muted-fg);">
+              Embedded Next.js 16 + Payload CMS Local API monolith with 4-tier caching, automated LinkedIn GraphQL sync, and 71 unit tests.
+            </p>
+          </div>
+          <div class="tag-row">
+            <span class="tag">Next.js 16</span>
+            <span class="tag">TypeScript</span>
+            <span class="tag">Neon PG</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="cta-card">
+      <span class="eyebrow">Footer Horizon Test</span>
+      <h2 style="font-size: clamp(1.5rem, 3vw, 2.3rem); margin: 10px 0 12px;">
+        Interested in connecting or <span class="serif-italic hero-accent">collaborating?</span>
+      </h2>
+      <p style="font-size: 14px; color: var(--muted-fg); max-width: 560px; margin: 0 auto 22px;">
+        Switch between Concepts 6–9 above or compare against the earlier 5 in the first preview file.
+      </p>
+      <div class="btn-row" style="justify-content: center;">
+        <button type="button" class="btn-primary">Start a Conversation →</button>
+        <button type="button" class="btn-secondary">View Resume ↗</button>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span class="mono">VRAJ CLERK // ALTERNATIVE BACKGROUND EXPLORATIONS</span>
+      <span class="mono">Concepts 6–9 • Dark &amp; Light Theme Ready</span>
+    </footer>
+
+  </main>
+
+  <script>
+    const CONCEPTS = {
+      isometric: {
+        tag: 'CONCEPT 6 • AXONOMETRIC GLASS SLABS',
+        title: '3D-Projected Architectural System Planes',
+        desc: 'Zero grids, particles, or blurs: architectural planes projected in subtle 3D perspective shift smoothly at different depths while scrolling, framed cleanly around the reading area.',
+        cost: 'TECH: Pure CSS 3D Perspective + Scroll Parallax',
+      },
+      contours: {
+        tag: 'CONCEPT 7 • LATENCY TOPOGRAPHIC CONTOURS',
+        title: 'Sculptural Elevation & Performance Percentile Rings',
+        desc: 'Cartographic contour bands evoking p50/p95/p99 latency topography. Clean, editorial, Swiss-inspired curved vector paths with gentle scroll drift.',
+        cost: 'TECH: Vector SVG Ellipses + GPU Transform',
+      },
+      wavefront: {
+        tag: 'CONCEPT 8 • HARMONIC WAVEFRONT STRATA',
+        title: 'Precision Signal Interference & Throughput Sine Strata',
+        desc: 'Minimalist acoustic/signal wavefront curves swaying asynchronously at 14–21s periods—giving serene horizontal rhythm without visual clutter behind project cards.',
+        cost: 'TECH: Ultra-Light SVG Curves (7 Paths Total)',
+      },
+      dotmatrix: {
+        tag: 'CONCEPT 9 • PRECISION DOT-MATRIX PINBOARD',
+        title: 'Tactile Dieter-Rams Style Acoustic Pin Grid (Pointer + Wave)',
+        desc: 'Uniform micro-pin matrix (28px spacing) where your cursor triggers a subtle concentric wave & color shift—crisp anodized-metal texture in Light Mode, tactile carbon in Dark Mode.',
+        cost: 'TECH: Throttled 2D Canvas (Auto-Pauses When Idle/Hidden)',
+      },
+    };
+
+    const htmlEl = document.documentElement;
+    const modeButtons = Array.from(document.querySelectorAll('[data-mode]'));
+    const intensityButtons = Array.from(document.querySelectorAll('[data-intensity]'));
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const motionToggleBtn = document.getElementById('motionToggleBtn');
+
+    const conceptTag = document.getElementById('conceptTag');
+    const conceptTitle = document.getElementById('conceptTitle');
+    const conceptDesc = document.getElementById('conceptDesc');
+    const conceptCost = document.getElementById('conceptCost');
+
+    let currentMode = 'isometric';
+    let reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function setMode(mode) {
+      currentMode = mode;
+      htmlEl.setAttribute('data-bg-mode', mode);
+      modeButtons.forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+      const info = CONCEPTS[mode];
+      conceptTag.textContent = info.tag;
+      conceptTitle.textContent = info.title;
+      conceptDesc.textContent = info.desc;
+      conceptCost.textContent = info.cost;
+      if (mode === 'dotmatrix') {
+        if (reducedMotion) drawDotMatrix(true);
+        else startDotLoop();
+      }
+    }
+
+    modeButtons.forEach((btn) => btn.addEventListener('click', () => setMode(btn.dataset.mode)));
+
+    intensityButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.intensity;
+        htmlEl.setAttribute('data-intensity', val);
+        intensityButtons.forEach((b) => b.classList.toggle('active', b.dataset.intensity === val));
+        if (currentMode === 'dotmatrix') drawDotMatrix(true);
+      });
+    });
+
+    themeToggleBtn.addEventListener('click', () => {
+      const next = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      htmlEl.setAttribute('data-theme', next);
+      themeToggleBtn.textContent = next === 'dark' ? '☀ Light Theme' : '🌙 Dark Theme';
+      if (currentMode === 'dotmatrix') drawDotMatrix(true);
+    });
+
+    motionToggleBtn.addEventListener('click', () => {
+      reducedMotion = !reducedMotion;
+      htmlEl.classList.toggle('reduced-motion', reducedMotion);
+      motionToggleBtn.textContent = reducedMotion ? 'Motion: REDUCED' : 'Motion: ON';
+      if (!reducedMotion && currentMode === 'dotmatrix') startDotMatrixOrLoop();
+      if (reducedMotion && currentMode === 'dotmatrix') drawDotMatrix(true);
+    });
+
+    function startDotMatrixOrLoop() {
+      startDotLoop();
+    }
+
+    // Scroll & Pointer Sync
+    let pointerX = window.innerWidth * 0.5;
+    let pointerY = window.innerHeight * 0.4;
+    let syncPending = false;
+
+    function syncScroll() {
+      syncPending = false;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      htmlEl.style.setProperty('--scroll-progress', progress.toFixed(4));
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!syncPending) {
+        syncPending = true;
+        requestAnimationFrame(syncScroll);
+      }
+    }, { passive: true });
+
+    window.addEventListener('mousemove', (e) => {
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+    }, { passive: true });
+    syncScroll();
+
+    // =========================================================================
+    // CONCEPT 9: DOT-MATRIX PINBOARD CANVAS
+    // =========================================================================
+    const dmCanvas = document.getElementById('dotMatrixCanvas');
+    const dmCtx = dmCanvas.getContext('2d');
+    let dmRaf = null;
+
+    function resizeDotCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dmCanvas.width = window.innerWidth * dpr;
+      dmCanvas.height = window.innerHeight * dpr;
+      dmCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawDotMatrix(staticMode = false) {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const spacing = w < 640 ? 32 : 28;
+      const isLight = htmlEl.getAttribute('data-theme') === 'light';
+      const intensity = htmlEl.getAttribute('data-intensity') || 'balanced';
+      const scaleMult = intensity === 'subtle' ? 0.65 : intensity === 'expressive' ? 1.4 : 1;
+
+      const baseRgb = isLight ? '71, 85, 105' : '155, 163, 175';
+      const accentRgb = isLight ? '29, 78, 216' : '255, 107, 0';
+      const now = staticMode ? 0 : performance.now() * 0.0018;
+
+      dmCtx.clearRect(0, 0, w, h);
+
+      for (let x = spacing / 2; x < w; x += spacing) {
+        for (let y = spacing / 2; y < h; y += spacing) {
+          const dist = Math.hypot(x - pointerX, y - pointerY);
+          const wave = staticMode ? 0 : Math.sin(x * 0.015 - now) * Math.cos(y * 0.015 + now * 0.7);
+          const proximity = Math.max(0, 1 - dist / 210);
+
+          const radius = (1.1 + proximity * 1.9 + Math.max(0, wave) * 0.45) * (scaleMult > 1 ? 1.12 : 1);
+          if (proximity > 0.08) {
+            const alpha = (0.18 + proximity * 0.65) * scaleMult;
+            dmCtx.fillStyle = `rgba(${accentRgb}, ${Math.min(0.95, alpha).toFixed(2)})`;
+          } else {
+            const alpha = (isLight ? 0.14 : 0.12) + Math.max(0, wave) * 0.09 * scaleMult;
+            dmCtx.fillStyle = `rgba(${baseRgb}, ${alpha.toFixed(2)})`;
+          }
+
+          dmCtx.beginPath();
+          dmCtx.arc(x, y, radius, 0, Math.PI * 2);
+          dmCtx.fill();
+        }
+      }
+    }
+
+    function startDotLoop() {
+      if (dmRaf) cancelAnimationFrame(dmRaf);
+      function tick() {
+        if (currentMode !== 'dotmatrix' || reducedMotion || document.hidden) {
+          dmRaf = null;
+          return;
+        }
+        drawDotMatrix(false);
+        dmRaf = requestAnimationFrame(tick);
+      }
+      dmRaf = requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeDotCanvas();
+      if (currentMode === 'dotmatrix') drawDotMatrix(reducedMotion);
+    }, { passive: true });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && currentMode === 'dotmatrix' && !reducedMotion) startDotLoop();
+    });
+
+    resizeDotCanvas();
+    drawDotMatrix(true);
+  </script>
+</body>
+</html>

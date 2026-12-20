@@ -42,6 +42,25 @@ describe("Portfolio & CMS Enhancement Integrity", () => {
     assert.equal(validateHex(""), true);
     assert.notEqual(validateHex("red; background: url(javascript:alert(1))"), true);
     assert.notEqual(validateHex("123456"), true);
+
+    const bgStyleField = themeGroup.fields.find(
+      (f) => "name" in f && f.name === "backgroundStyle"
+    );
+    assert.ok(bgStyleField && "options" in bgStyleField && Array.isArray(bgStyleField.options));
+    const optionValues = bgStyleField.options.map((opt) =>
+      typeof opt === "string" ? opt : opt.value
+    );
+    for (const requiredMode of [
+      "aurora",
+      "isometric",
+      "contours",
+      "circuit",
+      "nodes",
+      "dotmatrix",
+      "minimal",
+    ]) {
+      assert.ok(optionValues.includes(requiredMode), `Missing backgroundStyle option: ${requiredMode}`);
+    }
   });
 
   test("Profile, SiteSettings, and Projects schemas include enhanced fields", () => {
@@ -77,6 +96,7 @@ describe("Portfolio & CMS Enhancement Integrity", () => {
     assert.ok(Array.isArray(homepage.architectureLayers) && homepage.architectureLayers.length === 5);
     assert.equal(homepage.animationConfig?.enabled, true);
     assert.ok(homepage.themeConfig?.darkAccent);
+    assert.ok(homepage.themeConfig?.backgroundStyle);
 
     assert.ok(Array.isArray(profile.journey) && profile.journey.length >= 3);
     assert.ok(profile.availability?.noticePeriod);

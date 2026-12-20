@@ -120,7 +120,7 @@ export const revalidateHomepageAfterChange: GlobalAfterChangeHook = ({
 }) => {
   try {
     invalidateCmsCache("homepage-settings");
-    revalidatePath("/");
+    revalidatePath("/", "layout");
   } catch {
     // Gracefully handle executions outside active Next.js request context
   }

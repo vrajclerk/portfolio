@@ -1110,6 +1110,7 @@ export const fixtureHomepageSettings: HomepageSetting = {
   },
   themeConfig: {
     defaultMode: "dark",
+    backgroundStyle: "aurora",
     lightAccent: "#1D4ED8",
     darkAccent: "#FF6B00",
     surfaceStyle: "glass",

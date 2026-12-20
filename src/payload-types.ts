@@ -1025,6 +1025,13 @@ export interface HomepageSetting {
    */
   themeConfig?: {
     defaultMode?: ('dark' | 'light') | null;
+    /**
+     * Select which interactive background experience to render site-wide (Concepts 2, 3, 4, 6, 7, 9).
+     */
+    backgroundStyle?: ('aurora' | 'isometric' | 'contours' | 'circuit' | 'nodes' | 'dotmatrix' | 'minimal') | null;
+    backgroundStyle?:
+      | ('aurora' | 'isometric' | 'contours' | 'circuit' | 'nodes' | 'dotmatrix' | 'minimal')
+      | null;
     lightAccent?: string | null;
     darkAccent?: string | null;
     surfaceStyle?: ('glass' | 'crisp') | null;
@@ -1218,6 +1225,7 @@ export interface HomepageSettingsSelect<T extends boolean = true> {
     | T
     | {
         defaultMode?: T;
+        backgroundStyle?: T;
         lightAccent?: T;
         darkAccent?: T;
         surfaceStyle?: T;
